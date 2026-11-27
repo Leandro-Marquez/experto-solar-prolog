@@ -6,3 +6,6 @@ sintoma(sin_carga_solar, 'El inversor no muestra carga desde los paneles').
 sintoma(inversor_se_apaga_con_carga_alta, 'El inversor se apaga al encender equipos de mucho consumo').
 sintoma(carga_supera_capacidad, 'La potencia conectada supera la capacidad del inversor').
 sintoma(bateria_no_carga_desde_red, 'Con red disponible la bateria no se carga').
+sintoma(bateria_caliente, 'La bateria o sus cables estan anormalmente calientes').
+sintoma(bateria_se_descarga_rapido, 'La bateria se descarga mucho mas rapido de lo normal').
+sintoma(voltaje_bateria_alto, 'El voltaje de la bateria supera el maximo de carga recomendado').

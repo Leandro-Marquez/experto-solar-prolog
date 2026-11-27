@@ -3,3 +3,6 @@ diagnostico(bateria_no_carga, advertencia, 'Revisar conexiones de la bateria y d
 diagnostico(revisar_paneles_o_fusible_pv, advertencia, 'Inspeccionar paneles, cableado y fusible del lado fotovoltaico').
 diagnostico(sobrecarga, critico, 'Reducir la potencia conectada o repartir las cargas').
 diagnostico(revisar_prioridad_de_salida, informativo, 'Revisar el modo de prioridad de salida y la corriente maxima de carga').
+diagnostico(riesgo_sobrecalentamiento_bateria, critico, 'Suspender la carga, desconectar las cargas y revisar bornes, cables y ventilacion').
+diagnostico(posible_degradacion_de_bateria, advertencia, 'Medir la capacidad real de la bateria y revisar el estado de las celdas').
+diagnostico(sobrecarga_de_bateria, advertencia, 'Revisar los parametros de voltaje de carga del controlador o del inversor').
