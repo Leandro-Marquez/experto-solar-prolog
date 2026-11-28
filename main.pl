@@ -4,6 +4,7 @@
 :- ensure_loaded('kb/paneles').
 :- ensure_loaded('kb/red').
 :- ensure_loaded('kb/carga').
+:- ensure_loaded('motor').
 
 listar_reglas :-
     forall(regla(Id, Conclusion, Condiciones),
