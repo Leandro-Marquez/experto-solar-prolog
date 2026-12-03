@@ -9,3 +9,7 @@ sintoma(bateria_no_carga_desde_red, 'Con red disponible la bateria no se carga')
 sintoma(bateria_caliente, 'La bateria o sus cables estan anormalmente calientes').
 sintoma(bateria_se_descarga_rapido, 'La bateria se descarga mucho mas rapido de lo normal').
 sintoma(voltaje_bateria_alto, 'El voltaje de la bateria supera el maximo de carga recomendado').
+sintoma(consume_red_con_bateria_cargada, 'El inversor toma energia de la red aunque la bateria tiene carga suficiente').
+sintoma(apaga_con_bateria_aun_cargada, 'El inversor se apaga o pasa a la red aunque la bateria todavia tiene carga').
+sintoma(bateria_carga_lenta, 'La bateria tarda mucho mas de lo normal en cargarse').
+sintoma(tipo_bateria_no_coincide, 'El tipo de bateria configurado en el inversor no coincide con la bateria instalada').

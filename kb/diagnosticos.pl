@@ -6,3 +6,6 @@ diagnostico(revisar_prioridad_de_salida, informativo, 'Revisar el modo de priori
 diagnostico(riesgo_sobrecalentamiento_bateria, critico, 'Suspender la carga, desconectar las cargas y revisar bornes, cables y ventilacion').
 diagnostico(posible_degradacion_de_bateria, advertencia, 'Medir la capacidad real de la bateria y revisar el estado de las celdas').
 diagnostico(sobrecarga_de_bateria, advertencia, 'Revisar los parametros de voltaje de carga del controlador o del inversor').
+diagnostico(voltaje_de_corte_mal_configurado, advertencia, 'Ajustar el voltaje de corte por bateria baja y el voltaje de retorno a la bateria segun el tipo de bateria instalada').
+diagnostico(corriente_de_carga_limitada, informativo, 'Aumentar la corriente maxima de carga sin superar el limite indicado por el fabricante de la bateria').
+diagnostico(tipo_de_bateria_mal_configurado, advertencia, 'Configurar en el inversor el tipo de bateria instalada (plomo-acido, gel o litio) y revisar los voltajes de carga').
