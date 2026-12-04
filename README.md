@@ -1,12 +1,113 @@
 # Experto Solar (Prolog)
 
-Sistema experto para diagnosticar fallas en una instalacion solar con inversor.
-Proyecto final de Programacion Declarativa.
+Sistema experto para diagnosticar fallas en una instalacion solar domestica con inversor, baterias, paneles y conexion a la red. Proyecto final de Programacion Declarativa.
+
+Autor: Leandro Marquez Blanco (C-311).
+
+## Que hace
+
+A partir de los sintomas observados, el sistema deduce las causas probables mediante encadenamiento hacia atras, indica su gravedad, recomienda que hacer y conserva el arbol de prueba de cada conclusion. Si faltan datos, los pregunta al usuario una sola vez y recuerda las respuestas.
+
+## Estado del proyecto
+
+| Funcionalidad | Estado |
+|---|---|
+| Base de conocimientos: 15 sintomas, 11 diagnosticos con gravedad y recomendacion, 13 reglas | Hecho |
+| Categorias de reglas: bateria, paneles, red, carga y configuracion | Hecho (las reglas se ampliaran) |
+| Meta-interprete propio con encadenamiento hacia atras | Hecho |
+| Arbol de prueba de cada diagnostico | Hecho |
+| Dialogo con el usuario solo para los datos que faltan, con memoria (si / no / no se) | Hecho |
+| Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
+| Orden de los diagnosticos por gravedad | Pendiente |
+| Validacion de sintomas desconocidos | Pendiente |
+| Representacion explicita de los componentes de la instalacion | Pendiente |
+| Explicaciones "como" y "por que" | Pendiente |
+| Menu interactivo y casos de ejemplo completos | Pendiente |
+| Comentarios en todo el codigo | Pendiente (ultimo paso) |
+
+Limitacion conocida: `diagnosticar/2` y sus variantes fallan si reciben un sintoma que no existe en la base de conocimientos.
+
+## Estructura
+
+```
+main.pl            carga todo el sistema
+motor.pl           meta-interprete y predicados de diagnostico
+sesion.pl          memoria de respuestas y dialogo con el usuario
+kb/
+  sintomas.pl      sintoma(Id, Descripcion)
+  diagnosticos.pl  diagnostico(Id, Gravedad, Recomendacion)
+  bateria.pl       regla(IdRegla, Conclusion, Condiciones)
+  paneles.pl       regla(IdRegla, Conclusion, Condiciones)
+  red.pl           regla(IdRegla, Conclusion, Condiciones)
+  carga.pl         regla(IdRegla, Conclusion, Condiciones)
+  configuracion.pl regla(IdRegla, Conclusion, Condiciones)
+tests/             pruebas plunit
+```
 
 ## Uso
 
-    swipl -s main.pl
+Desde la raiz del repositorio:
 
-## Estado
+```
+swipl -s main.pl
+```
 
-En desarrollo. Entrega: 11 de diciembre de 2026.
+Diagnostico con los sintomas ya conocidos:
+
+```prolog
+?- diagnosticar([bateria_baja, sin_red], Diagnosticos).
+Diagnosticos = [riesgo_corte_por_bateria_baja].
+```
+
+Con gravedad, recomendacion y arbol de prueba:
+
+```prolog
+?- diagnosticar_con_pruebas([bateria_baja, sin_red], Resultados).
+Resultados = [resultado(riesgo_corte_por_bateria_baja, critico,
+              'Desconectar las cargas no esenciales hasta recuperar la red o el sol',
+              regla(bateria_01, riesgo_corte_por_bateria_baja,
+                    [hecho(bateria_baja), hecho(sin_red)]))].
+```
+
+Preguntando al usuario solo lo que falta (la lista recibe los sintomas ya conocidos y puede ser vacia):
+
+```prolog
+?- diagnosticar_preguntando([bateria_baja], Resultados).
+
+No hay suministro de la red electrica
+Se cumple? (si/no/no se): si
+
+Hay radiacion solar suficiente
+Se cumple? (si/no/no se): ...
+```
+
+Respuestas aceptadas: `si`, `s`, `no`, `n`, `no se`, `ns` y `?`. Un sintoma ya respondido no se vuelve a preguntar, y si una condicion de una regla se responde `no`, no se preguntan las demas condiciones de esa regla.
+
+## Base de conocimientos
+
+```prolog
+sintoma(sin_red, 'No hay suministro de la red electrica').
+
+diagnostico(riesgo_corte_por_bateria_baja, critico,
+            'Desconectar las cargas no esenciales hasta recuperar la red o el sol').
+
+regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red]).
+```
+
+- Las gravedades posibles son `critico`, `advertencia` e `informativo`.
+- Las condiciones de una regla se deben cumplir todas.
+- Un diagnostico puede tener varias reglas; cada una es una causa alternativa.
+
+## Pruebas
+
+Desde la raiz del repositorio:
+
+```
+swipl tests/correr.pl
+```
+
+Las pruebas comprueban la consistencia de la base de conocimientos, el motor de inferencia, el arbol de prueba, la memoria de respuestas y el dialogo con respuestas simuladas.
+
+## Entrega
+
+11 de diciembre de 2026.
