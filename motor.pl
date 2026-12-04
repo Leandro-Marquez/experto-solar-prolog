@@ -1,15 +1,21 @@
 :- dynamic hecho/1.
 
 demostrar(Objetivo) :-
-    hecho(Objetivo).
-demostrar(Objetivo) :-
-    regla(_, Objetivo, Condiciones),
-    demostrar_todas(Condiciones).
+    demostrar(Objetivo, _).
 
-demostrar_todas([]).
-demostrar_todas([Condicion|Resto]) :-
-    demostrar(Condicion),
-    demostrar_todas(Resto).
+demostrar(Objetivo, hecho(Objetivo)) :-
+    hecho(Objetivo).
+demostrar(Objetivo, regla(Id, Objetivo, Pruebas)) :-
+    regla(Id, Objetivo, Condiciones),
+    demostrar_todas(Condiciones, Pruebas).
+
+demostrar_todas(Condiciones) :-
+    demostrar_todas(Condiciones, _).
+
+demostrar_todas([], []).
+demostrar_todas([Condicion|Resto], [Prueba|Pruebas]) :-
+    demostrar(Condicion, Prueba),
+    demostrar_todas(Resto, Pruebas).
 
 diagnosticar(Sintomas, Diagnosticos) :-
     reiniciar_sesion,
