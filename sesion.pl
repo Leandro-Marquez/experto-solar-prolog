@@ -56,3 +56,44 @@ respuestas_actuales(Respuestas) :-
                 respuesta_de(Sintoma, Respuesta)
             ),
             Respuestas).
+
+confirmar_sintoma(Sintoma) :-
+    (   respuesta_de(Sintoma, Respuesta)
+    ->  true
+    ;   preguntar(Sintoma, Respuesta),
+        registrar_respuesta(Sintoma, Respuesta)
+    ),
+    Respuesta == si.
+
+preguntar(Sintoma, Respuesta) :-
+    sintoma(Sintoma, Descripcion),
+    format("~n~w~nSe cumple? (si/no/no se): ", [Descripcion]),
+    flush_output,
+    current_input(Entrada),
+    read_line_to_string(Entrada, Linea),
+    interpretar_respuesta(Linea, Interpretada),
+    (   Interpretada == invalida
+    ->  format("Responda si, no o no se.~n"),
+        preguntar(Sintoma, Respuesta)
+    ;   Respuesta = Interpretada
+    ).
+
+interpretar_respuesta(end_of_file, no_se) :-
+    !.
+interpretar_respuesta(Linea, Respuesta) :-
+    normalize_space(atom(Atomo), Linea),
+    downcase_atom(Atomo, Minusculas),
+    (   respuesta_valida(Minusculas, Interpretada)
+    ->  Respuesta = Interpretada
+    ;   Respuesta = invalida
+    ).
+
+respuesta_valida(si, si).
+respuesta_valida(s, si).
+respuesta_valida('s\u00ed', si).
+respuesta_valida(no, no).
+respuesta_valida(n, no).
+respuesta_valida('no se', no_se).
+respuesta_valida('no s\u00e9', no_se).
+respuesta_valida(ns, no_se).
+respuesta_valida('?', no_se).
