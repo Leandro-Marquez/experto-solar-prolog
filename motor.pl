@@ -18,10 +18,16 @@ demostrar_todas([Condicion|Resto], [Prueba|Pruebas]) :-
     demostrar_todas(Resto, Pruebas).
 
 diagnosticar(Sintomas, Diagnosticos) :-
+    diagnosticar_con_pruebas(Sintomas, Resultados),
+    findall(Diagnostico,
+            member(resultado(Diagnostico, _, _, _), Resultados),
+            Diagnosticos).
+
+diagnosticar_con_pruebas(Sintomas, Resultados) :-
     reiniciar_sesion,
     forall(member(Sintoma, Sintomas), registrar_hecho(Sintoma)),
-    findall(Diagnostico,
-            (   diagnostico(Diagnostico, _, _),
-                once(demostrar(Diagnostico))
+    findall(resultado(Diagnostico, Gravedad, Recomendacion, Prueba),
+            (   diagnostico(Diagnostico, Gravedad, Recomendacion),
+                once(demostrar(Diagnostico, Prueba))
             ),
-            Diagnosticos).
+            Resultados).
