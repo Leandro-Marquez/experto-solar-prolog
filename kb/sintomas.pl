@@ -13,3 +13,10 @@ sintoma(consume_red_con_bateria_cargada, 'El inversor toma energia de la red aun
 sintoma(apaga_con_bateria_aun_cargada, 'El inversor se apaga o pasa a la red aunque la bateria todavia tiene carga').
 sintoma(bateria_carga_lenta, 'La bateria tarda mucho mas de lo normal en cargarse').
 sintoma(tipo_bateria_no_coincide, 'El tipo de bateria configurado en el inversor no coincide con la bateria instalada').
+sintoma(bateria_hinchada, 'La bateria esta hinchada o deformada').
+sintoma(olor_acido_bateria, 'Se percibe olor a acido o a huevo podrido cerca de la bateria').
+sintoma(bornes_sulfatados, 'Los bornes de la bateria tienen sulfatacion o corrosion visible').
+sintoma(bateria_antigua, 'La bateria ya supero su vida util estimada').
+sintoma(diferencia_voltaje_entre_baterias, 'Hay mucha diferencia de voltaje entre las baterias del banco').
+sintoma(corte_nocturno_frecuente, 'El inversor corta por bateria baja casi todas las noches').
+sintoma(consumo_nocturno_alto, 'El consumo durante la noche es alto').

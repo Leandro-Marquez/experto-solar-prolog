@@ -12,7 +12,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 
 | Funcionalidad | Estado |
 |---|---|
-| Base de conocimientos: 15 sintomas, 11 diagnosticos con gravedad y recomendacion, 13 reglas | Hecho |
+| Base de conocimientos: 22 sintomas, 17 diagnosticos con gravedad y recomendacion, 19 reglas | Hecho |
 | Categorias de reglas: bateria, paneles, red, carga y configuracion | Hecho (las reglas se ampliaran) |
 | Meta-interprete propio con encadenamiento hacia atras | Hecho |
 | Arbol de prueba de cada diagnostico | Hecho |
