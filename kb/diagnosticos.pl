@@ -15,6 +15,13 @@ diagnostico(bornes_en_mal_estado, advertencia, 'Limpiar los bornes, apretar las 
 diagnostico(fin_de_vida_util_de_bateria, advertencia, 'Medir la capacidad real de la bateria y planificar su reemplazo').
 diagnostico(banco_de_baterias_desbalanceado, advertencia, 'Igualar la carga de las baterias, revisar las conexiones y no mezclar baterias de distinta edad o marca').
 diagnostico(capacidad_insuficiente_del_banco, informativo, 'Reducir el consumo nocturno o ampliar la capacidad del banco de baterias').
+diagnostico(perdidas_por_sombra, informativo, 'Retirar o podar lo que da sombra o reubicar los paneles; revisar si estan conectados en serie').
+diagnostico(limpieza_de_paneles_necesaria, informativo, 'Limpiar los paneles con agua y un pano suave, sin productos abrasivos y fuera de las horas de mas sol').
+diagnostico(panel_danado, advertencia, 'Inspeccionar el panel afectado y sustituirlo si el vidrio o las celdas estan danados').
+diagnostico(cable_pv_en_mal_estado, critico, 'Desconectar el campo fotovoltaico, reparar o sustituir el cable y aislar la zona antes de reconectar').
+diagnostico(conector_pv_defectuoso, critico, 'Desconectar el campo fotovoltaico y sustituir los conectores danados por riesgo de arco electrico').
+diagnostico(string_de_paneles_incompleto, advertencia, 'Revisar la conexion de cada string y medir su voltaje para encontrar paneles desconectados').
+diagnostico(fuga_a_tierra_en_el_campo_pv, critico, 'Apagar el inversor, desconectar los paneles y revisar el aislamiento de cables y paneles antes de reconectar').
 
 nivel_gravedad(critico, 1).
 nivel_gravedad(advertencia, 2).

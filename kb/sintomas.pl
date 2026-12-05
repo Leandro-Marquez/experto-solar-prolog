@@ -20,3 +20,12 @@ sintoma(bateria_antigua, 'La bateria ya supero su vida util estimada').
 sintoma(diferencia_voltaje_entre_baterias, 'Hay mucha diferencia de voltaje entre las baterias del banco').
 sintoma(corte_nocturno_frecuente, 'El inversor corta por bateria baja casi todas las noches').
 sintoma(consumo_nocturno_alto, 'El consumo durante la noche es alto').
+sintoma(sombra_sobre_paneles, 'Hay sombras sobre los paneles en las horas de mayor sol').
+sintoma(paneles_sucios, 'Los paneles estan cubiertos de polvo, hojas o suciedad').
+sintoma(produccion_baja_con_sol, 'La produccion solar es mucho menor de la esperada aunque hay sol').
+sintoma(panel_con_vidrio_roto, 'Algun panel tiene el vidrio roto, grietas o quemaduras').
+sintoma(cable_pv_danado, 'Hay cables de los paneles pelados, rotos o con marcas de quemadura').
+sintoma(conector_pv_danado, 'Hay conectores de los paneles flojos, derretidos o con chispas').
+sintoma(voltaje_pv_bajo, 'El voltaje que llega de los paneles es mucho menor del esperado').
+sintoma(error_aislamiento_pv, 'El inversor muestra un error de aislamiento o fuga a tierra').
+sintoma(fusible_pv_disparado, 'El fusible o el breaker del lado de los paneles esta disparado o quemado').
