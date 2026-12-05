@@ -19,13 +19,11 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Dialogo con el usuario solo para los datos que faltan, con memoria (si / no / no se) | Hecho |
 | Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
 | Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
-| Validacion de sintomas desconocidos | Pendiente |
+| Validacion de los sintomas recibidos | Hecho |
 | Representacion explicita de los componentes de la instalacion | Pendiente |
 | Explicaciones "como" y "por que" | Pendiente |
 | Menu interactivo y casos de ejemplo completos | Pendiente |
 | Comentarios en todo el codigo | Pendiente (ultimo paso) |
-
-Limitacion conocida: `diagnosticar/2` y sus variantes fallan si reciben un sintoma que no existe en la base de conocimientos.
 
 ## Estructura
 
@@ -58,6 +56,8 @@ Diagnostico con los sintomas ya conocidos:
 ?- diagnosticar([bateria_baja, sin_red], Diagnosticos).
 Diagnosticos = [riesgo_corte_por_bateria_baja].
 ```
+
+Si la lista contiene un sintoma que no existe, se lanza `existence_error(sintoma, Sintoma)` y la sesion no se modifica.
 
 Con gravedad, recomendacion y arbol de prueba:
 

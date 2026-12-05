@@ -55,8 +55,20 @@ diagnosticar_preguntando(Sintomas, Resultados) :-
     ordenar_por_gravedad(Encontrados, Resultados).
 
 iniciar_sesion_con(Sintomas) :-
+    validar_sintomas(Sintomas),
     reiniciar_sesion,
     forall(member(Sintoma, Sintomas), registrar_hecho(Sintoma)).
+
+validar_sintomas(Sintomas) :-
+    must_be(list, Sintomas),
+    forall(member(Sintoma, Sintomas), validar_sintoma(Sintoma)).
+
+validar_sintoma(Sintoma) :-
+    must_be(atom, Sintoma),
+    (   sintoma(Sintoma, _)
+    ->  true
+    ;   throw(error(existence_error(sintoma, Sintoma), _))
+    ).
 
 ordenar_por_gravedad(Resultados, Ordenados) :-
     findall(Nivel-Resultado,
