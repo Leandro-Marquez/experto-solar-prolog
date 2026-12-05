@@ -42,7 +42,8 @@ diagnosticar_con_pruebas(Sintomas, Resultados) :-
             (   diagnostico(Diagnostico, Gravedad, Recomendacion),
                 once(demostrar(Diagnostico, Prueba))
             ),
-            Resultados).
+            Encontrados),
+    ordenar_por_gravedad(Encontrados, Resultados).
 
 diagnosticar_preguntando(Sintomas, Resultados) :-
     iniciar_sesion_con(Sintomas),
@@ -50,8 +51,25 @@ diagnosticar_preguntando(Sintomas, Resultados) :-
             (   diagnostico(Diagnostico, Gravedad, Recomendacion),
                 once(demostrar_preguntando(Diagnostico, Prueba))
             ),
-            Resultados).
+            Encontrados),
+    ordenar_por_gravedad(Encontrados, Resultados).
 
 iniciar_sesion_con(Sintomas) :-
     reiniciar_sesion,
     forall(member(Sintoma, Sintomas), registrar_hecho(Sintoma)).
+
+ordenar_por_gravedad(Resultados, Ordenados) :-
+    findall(Nivel-Resultado,
+            (   member(Resultado, Resultados),
+                arg(2, Resultado, Gravedad),
+                nivel_de(Gravedad, Nivel)
+            ),
+            Pares),
+    keysort(Pares, Pares_ordenados),
+    pairs_values(Pares_ordenados, Ordenados).
+
+nivel_de(Gravedad, Nivel) :-
+    (   nivel_gravedad(Gravedad, Nivel)
+    ->  true
+    ;   Nivel = 99
+    ).

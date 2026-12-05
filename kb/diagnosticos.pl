@@ -9,3 +9,7 @@ diagnostico(sobrecarga_de_bateria, advertencia, 'Revisar los parametros de volta
 diagnostico(voltaje_de_corte_mal_configurado, advertencia, 'Ajustar el voltaje de corte por bateria baja y el voltaje de retorno a la bateria segun el tipo de bateria instalada').
 diagnostico(corriente_de_carga_limitada, informativo, 'Aumentar la corriente maxima de carga sin superar el limite indicado por el fabricante de la bateria').
 diagnostico(tipo_de_bateria_mal_configurado, advertencia, 'Configurar en el inversor el tipo de bateria instalada (plomo-acido, gel o litio) y revisar los voltajes de carga').
+
+nivel_gravedad(critico, 1).
+nivel_gravedad(advertencia, 2).
+nivel_gravedad(informativo, 3).

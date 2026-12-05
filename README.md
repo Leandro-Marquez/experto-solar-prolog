@@ -18,7 +18,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Arbol de prueba de cada diagnostico | Hecho |
 | Dialogo con el usuario solo para los datos que faltan, con memoria (si / no / no se) | Hecho |
 | Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
-| Orden de los diagnosticos por gravedad | Pendiente |
+| Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
 | Validacion de sintomas desconocidos | Pendiente |
 | Representacion explicita de los componentes de la instalacion | Pendiente |
 | Explicaciones "como" y "por que" | Pendiente |
@@ -69,6 +69,8 @@ Resultados = [resultado(riesgo_corte_por_bateria_baja, critico,
                     [hecho(bateria_baja), hecho(sin_red)]))].
 ```
 
+Los resultados salen ordenados por gravedad: primero `critico`, luego `advertencia` y por ultimo `informativo`. A igual gravedad se respeta el orden de la base de conocimientos.
+
 Preguntando al usuario solo lo que falta (la lista recibe los sintomas ya conocidos y puede ser vacia):
 
 ```prolog
@@ -94,7 +96,7 @@ diagnostico(riesgo_corte_por_bateria_baja, critico,
 regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red]).
 ```
 
-- Las gravedades posibles son `critico`, `advertencia` e `informativo`.
+- Las gravedades posibles son `critico`, `advertencia` e `informativo`; su prioridad se define con `nivel_gravedad(Gravedad, Nivel)` en `kb/diagnosticos.pl` (nivel 1 = mas grave).
 - Las condiciones de una regla se deben cumplir todas.
 - Un diagnostico puede tener varias reglas; cada una es una causa alternativa.
 
