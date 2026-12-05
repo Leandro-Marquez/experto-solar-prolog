@@ -31,7 +31,7 @@ test(descripciones_de_sintomas_validas, true(Invalidos == [])) :-
 test(gravedades_validas, true(Invalidos == [])) :-
     findall(Diagnostico,
             (   diagnostico(Diagnostico, Gravedad, _),
-                \+ memberchk(Gravedad, [critico, advertencia, informativo])
+                \+ nivel_gravedad(Gravedad, _)
             ),
             Invalidos).
 

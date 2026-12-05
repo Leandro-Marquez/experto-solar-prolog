@@ -99,7 +99,7 @@ test(el_resultado_trae_la_prueba_del_diagnostico,
     Prueba == regla(bateria_01, riesgo_corte_por_bateria_baja,
                     [hecho(bateria_baja), hecho(sin_red)]).
 
-test(los_resultados_siguen_el_orden_de_la_kb,
+test(a_igual_gravedad_los_resultados_siguen_el_orden_de_la_kb,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_baja, sin_red, bateria_caliente], Resultados),
     findall(Diagnostico,
