@@ -73,6 +73,15 @@ test(condiciones_son_sintomas_o_conclusiones, true(Desconocidas == [])) :-
             Lista),
     sort(Lista, Desconocidas).
 
+test(ninguna_descripcion_contiene_a_otra, true(Solapadas == [])) :-
+    findall(Sintoma_corto-Sintoma_largo,
+            (   sintoma(Sintoma_corto, Descripcion_corta),
+                sintoma(Sintoma_largo, Descripcion_larga),
+                Sintoma_corto \== Sintoma_largo,
+                sub_atom(Descripcion_larga, _, _, _, Descripcion_corta)
+            ),
+            Solapadas).
+
 test(todo_sintoma_se_usa_en_alguna_regla, true(Sin_uso == [])) :-
     findall(Sintoma,
             (   sintoma(Sintoma, _),

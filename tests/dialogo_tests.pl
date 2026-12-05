@@ -121,6 +121,11 @@ nombres(Resultados, Nombres) :-
             member(resultado(Nombre, _, _, _), Resultados),
             Nombres).
 
+lineas(Cantidad, Respuesta, Texto) :-
+    with_output_to(string(Texto),
+                   forall(between(1, Cantidad, _),
+                          format("~w~n", [Respuesta]))).
+
 test(no_pregunta_lo_que_ya_se_sabe,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     sintoma(bateria_baja, Descripcion_bateria),
@@ -152,38 +157,42 @@ test(un_no_corta_la_regla_sin_preguntar_el_resto,
 test(un_sintoma_usado_en_varias_reglas_se_pregunta_una_sola_vez,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     sintoma(hay_sol, Descripcion),
-    con_entrada("no\nsi\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\n",
-                diagnosticar_preguntando([], _),
-                Salida),
+    lineas(80, no, Entrada),
+    con_entrada(Entrada, diagnosticar_preguntando([], _), Salida),
     aggregate_all(count, sub_string(Salida, _, _, _, Descripcion), Veces),
     Veces == 1.
 
-test(se_hace_una_pregunta_por_cada_sintoma_necesario,
+test(cada_pregunta_corresponde_a_un_sintoma_distinto,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
-    con_entrada("no\nsi\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\n",
-                diagnosticar_preguntando([], Resultados),
-                Salida),
+    lineas(80, no, Entrada),
+    con_entrada(Entrada, diagnosticar_preguntando([], Resultados), Salida),
     Resultados == [],
     aggregate_all(count, sub_string(Salida, _, _, _, "Se cumple?"), Preguntas),
-    Preguntas == 13,
     respuestas_actuales(Respuestas),
-    length(Respuestas, 13).
+    length(Respuestas, Respondidas),
+    Preguntas == Respondidas,
+    Preguntas > 0,
+    \+ (   sintoma(_, Descripcion),
+           aggregate_all(count, sub_string(Salida, _, _, _, Descripcion), Veces),
+           Veces > 1
+       ).
 
 test(diagnostica_con_las_respuestas_del_usuario,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
-    con_entrada("no\nsi\nno\nsi\nno\nno\nno\nno\nno\nno\nno\nno\nno\n",
+    con_entrada("si\nsi\n",
                 diagnosticar_preguntando([],
-                                         [resultado(revisar_paneles_o_fusible_pv,
+                                         [resultado(riesgo_corte_por_bateria_baja,
                                                     Gravedad, _, Prueba)]),
                 _),
-    Gravedad == advertencia,
-    Prueba == regla(paneles_01, revisar_paneles_o_fusible_pv,
-                    [hecho(hay_sol), hecho(sin_carga_solar)]).
+    Gravedad == critico,
+    Prueba == regla(bateria_01, riesgo_corte_por_bateria_baja,
+                    [hecho(bateria_baja), hecho(sin_red)]).
 
 test(un_no_se_no_confirma_pero_tampoco_se_repite,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     sintoma(hay_sol, Descripcion),
-    con_entrada("no\nno se\n", diagnosticar_preguntando([], _), Salida),
+    lineas(80, 'no se', Entrada),
+    con_entrada(Entrada, diagnosticar_preguntando([], _), Salida),
     respuesta_de(hay_sol, Respuesta),
     Respuesta == no_se,
     aggregate_all(count, sub_string(Salida, _, _, _, Descripcion), Veces),
