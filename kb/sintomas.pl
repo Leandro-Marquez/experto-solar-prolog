@@ -29,3 +29,9 @@ sintoma(conector_pv_danado, 'Hay conectores de los paneles flojos, derretidos o 
 sintoma(voltaje_pv_bajo, 'El voltaje que llega de los paneles es mucho menor del esperado').
 sintoma(error_aislamiento_pv, 'El inversor muestra un error de aislamiento o fuga a tierra').
 sintoma(fusible_pv_disparado, 'El fusible o el breaker del lado de los paneles esta disparado o quemado').
+sintoma(red_presente_inversor_no_conecta, 'Hay red electrica pero el inversor no pasa a trabajar con ella').
+sintoma(voltaje_red_fuera_de_rango, 'El voltaje de la red esta fuera del rango admitido por el inversor').
+sintoma(frecuencia_red_inestable, 'La frecuencia de la red varia o el inversor reporta falla de frecuencia').
+sintoma(equipos_se_reinician_al_cambiar_de_fuente, 'Los equipos sensibles se reinician al cambiar entre la red y la bateria').
+sintoma(descargas_al_tocar_equipos, 'Se siente corriente al tocar el chasis de equipos o del inversor').
+sintoma(cortes_de_red_frecuentes, 'La red se corta o parpadea con frecuencia').

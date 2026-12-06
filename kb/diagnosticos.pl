@@ -22,6 +22,12 @@ diagnostico(cable_pv_en_mal_estado, critico, 'Desconectar el campo fotovoltaico,
 diagnostico(conector_pv_defectuoso, critico, 'Desconectar el campo fotovoltaico y sustituir los conectores danados por riesgo de arco electrico').
 diagnostico(string_de_paneles_incompleto, advertencia, 'Revisar la conexion de cada string y medir su voltaje para encontrar paneles desconectados').
 diagnostico(fuga_a_tierra_en_el_campo_pv, critico, 'Apagar el inversor, desconectar los paneles y revisar el aislamiento de cables y paneles antes de reconectar').
+diagnostico(revisar_conexion_a_la_red, advertencia, 'Revisar el breaker de entrada de la red, el cableado y el voltaje de la acometida').
+diagnostico(voltaje_de_red_fuera_de_rango, advertencia, 'Medir el voltaje de la red y, si es inestable, usar un estabilizador o ampliar el rango de entrada del inversor segun el fabricante').
+diagnostico(frecuencia_de_red_fuera_de_rango, advertencia, 'Medir la frecuencia de la red y revisar el rango de frecuencia configurado en el inversor').
+diagnostico(tiempo_de_transferencia_alto, informativo, 'Configurar el modo de salida para una transferencia mas rapida o proteger los equipos sensibles con un UPS').
+diagnostico(falla_de_puesta_a_tierra, critico, 'Desconectar los equipos, no tocarlos y avisar a un tecnico para revisar la puesta a tierra y el neutro').
+diagnostico(red_electrica_inestable, informativo, 'Registrar los cortes de la red y valorar ampliar el banco de baterias o anadir un generador de respaldo').
 
 nivel_gravedad(critico, 1).
 nivel_gravedad(advertencia, 2).

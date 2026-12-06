@@ -1,0 +1,81 @@
+:- use_module(library(plunit)).
+
+:- begin_tests(reglas_de_red).
+
+test(red_presente_sin_conexion_indica_revisar_la_conexion,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([red_presente_inversor_no_conecta], Diagnosticos),
+    Diagnosticos == [revisar_conexion_a_la_red].
+
+test(voltaje_fuera_de_rango_indica_red_fuera_de_rango,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([voltaje_red_fuera_de_rango], Diagnosticos),
+    Diagnosticos == [voltaje_de_red_fuera_de_rango].
+
+test(frecuencia_inestable_indica_frecuencia_fuera_de_rango,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([frecuencia_red_inestable], Diagnosticos),
+    Diagnosticos == [frecuencia_de_red_fuera_de_rango].
+
+test(equipos_que_se_reinician_indican_transferencia_lenta,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([equipos_se_reinician_al_cambiar_de_fuente], Diagnosticos),
+    Diagnosticos == [tiempo_de_transferencia_alto].
+
+test(descargas_al_tocar_equipos_indican_falla_de_tierra,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([descargas_al_tocar_equipos], Diagnosticos),
+    Diagnosticos == [falla_de_puesta_a_tierra].
+
+test(cortes_frecuentes_indican_red_inestable,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([cortes_de_red_frecuentes], Diagnosticos),
+    Diagnosticos == [red_electrica_inestable].
+
+test(voltaje_y_frecuencia_dan_dos_diagnosticos,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([voltaje_red_fuera_de_rango, frecuencia_red_inestable], Diagnosticos),
+    Diagnosticos == [voltaje_de_red_fuera_de_rango, frecuencia_de_red_fuera_de_rango].
+
+test(ordena_los_tres_niveles_de_gravedad,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([cortes_de_red_frecuentes, voltaje_red_fuera_de_rango,
+                  descargas_al_tocar_equipos],
+                 Diagnosticos),
+    Diagnosticos == [falla_de_puesta_a_tierra,
+                     voltaje_de_red_fuera_de_rango,
+                     red_electrica_inestable].
+
+test(se_combina_con_la_regla_anterior_de_red,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([bateria_no_carga_desde_red, red_presente_inversor_no_conecta],
+                 Diagnosticos),
+    Diagnosticos == [revisar_conexion_a_la_red, revisar_prioridad_de_salida].
+
+test(se_combina_con_las_reglas_de_bateria,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([descargas_al_tocar_equipos, bateria_hinchada], Diagnosticos),
+    Diagnosticos == [bateria_danada_fisicamente, falla_de_puesta_a_tierra].
+
+test(la_prueba_de_la_falla_de_tierra_usa_su_regla,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar_con_pruebas([descargas_al_tocar_equipos],
+                             [resultado(falla_de_puesta_a_tierra,
+                                        critico, _, Prueba)]),
+    Prueba == regla(red_06, falla_de_puesta_a_tierra,
+                    [hecho(descargas_al_tocar_equipos)]).
+
+test(la_falla_de_tierra_trae_su_recomendacion,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar_con_pruebas([descargas_al_tocar_equipos],
+                             [resultado(falla_de_puesta_a_tierra,
+                                        Gravedad, Recomendacion, _)]),
+    Gravedad == critico,
+    diagnostico(falla_de_puesta_a_tierra, Gravedad, Recomendacion).
+
+test(las_reglas_anteriores_siguen_funcionando,
+     [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
+    diagnosticar([bateria_baja, sin_red], Diagnosticos),
+    Diagnosticos == [riesgo_corte_por_bateria_baja].
+
+:- end_tests(reglas_de_red).
