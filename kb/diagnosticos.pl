@@ -28,6 +28,11 @@ diagnostico(frecuencia_de_red_fuera_de_rango, advertencia, 'Medir la frecuencia 
 diagnostico(tiempo_de_transferencia_alto, informativo, 'Configurar el modo de salida para una transferencia mas rapida o proteger los equipos sensibles con un UPS').
 diagnostico(falla_de_puesta_a_tierra, critico, 'Desconectar los equipos, no tocarlos y avisar a un tecnico para revisar la puesta a tierra y el neutro').
 diagnostico(red_electrica_inestable, informativo, 'Registrar los cortes de la red y valorar ampliar el banco de baterias o anadir un generador de respaldo').
+diagnostico(picos_de_arranque_exceden_capacidad, advertencia, 'Usar arranque suave o un inversor con mayor capacidad de pico, y no arrancar varios motores a la vez').
+diagnostico(consumo_en_espera_alto, informativo, 'Desconectar los equipos en espera y medir el consumo base de la instalacion').
+diagnostico(sobrecalentamiento_del_inversor, advertencia, 'Mejorar la ventilacion, limpiar los filtros y reducir la carga conectada').
+diagnostico(riesgo_de_incendio_en_cableado_de_carga, critico, 'Desconectar la carga afectada y revisar el calibre de los cables, las tomas y las protecciones antes de volver a usarla').
+diagnostico(proteccion_de_salida_disparada, advertencia, 'Buscar cortocircuitos o sobrecarga en los circuitos y comprobar el calibre de la proteccion').
 
 nivel_gravedad(critico, 1).
 nivel_gravedad(advertencia, 2).

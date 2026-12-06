@@ -35,3 +35,9 @@ sintoma(frecuencia_red_inestable, 'La frecuencia de la red varia o el inversor r
 sintoma(equipos_se_reinician_al_cambiar_de_fuente, 'Los equipos sensibles se reinician al cambiar entre la red y la bateria').
 sintoma(descargas_al_tocar_equipos, 'Se siente corriente al tocar el chasis de equipos o del inversor').
 sintoma(cortes_de_red_frecuentes, 'La red se corta o parpadea con frecuencia').
+sintoma(arranque_de_motores_apaga_inversor, 'El inversor se apaga o da error al arrancar motores como bombas o refrigeradores').
+sintoma(hay_motores_conectados, 'Entre las cargas hay motores como bomba, refrigerador o aire acondicionado').
+sintoma(bateria_se_descarga_sin_uso, 'La bateria se descarga de noche aunque casi no se usan equipos').
+sintoma(inversor_muy_caliente, 'El inversor esta muy caliente o se apaga por temperatura').
+sintoma(cables_de_carga_calientes, 'Los cables o las tomas de las cargas estan calientes o huelen a quemado').
+sintoma(breaker_de_salida_se_dispara, 'El breaker de salida del inversor se dispara con frecuencia').
