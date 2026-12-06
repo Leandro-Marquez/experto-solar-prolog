@@ -91,4 +91,32 @@ test(todo_sintoma_se_usa_en_alguna_regla, true(Sin_uso == [])) :-
             ),
             Sin_uso).
 
+test(las_conclusiones_de_las_reglas_no_son_sintomas, true(Confundidas == [])) :-
+    findall(Conclusion,
+            (   regla(_, Conclusion, _),
+                sintoma(Conclusion, _)
+            ),
+            Lista),
+    sort(Lista, Confundidas).
+
+test(las_reglas_no_forman_ciclos, true(Ciclos == [])) :-
+    findall(Conclusion,
+            (   regla(_, Conclusion, _),
+                alcanza(Conclusion, Conclusion)
+            ),
+            Lista),
+    sort(Lista, Ciclos).
+
+alcanza(Origen, Destino) :-
+    alcanza(Origen, Destino, [Origen]).
+
+alcanza(Origen, Destino, Visitados) :-
+    regla(_, Origen, Condiciones),
+    member(Condicion, Condiciones),
+    (   Condicion == Destino
+    ->  true
+    ;   \+ memberchk(Condicion, Visitados),
+        alcanza(Condicion, Destino, [Condicion|Visitados])
+    ).
+
 :- end_tests(base_de_conocimientos).

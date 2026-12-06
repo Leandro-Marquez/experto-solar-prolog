@@ -33,6 +33,9 @@ diagnostico(consumo_en_espera_alto, informativo, 'Desconectar los equipos en esp
 diagnostico(sobrecalentamiento_del_inversor, advertencia, 'Mejorar la ventilacion, limpiar los filtros y reducir la carga conectada').
 diagnostico(riesgo_de_incendio_en_cableado_de_carga, critico, 'Desconectar la carga afectada y revisar el calibre de los cables, las tomas y las protecciones antes de volver a usarla').
 diagnostico(proteccion_de_salida_disparada, advertencia, 'Buscar cortocircuitos o sobrecarga en los circuitos y comprobar el calibre de la proteccion').
+diagnostico(apagon_inminente, critico, 'Apagar todo lo que no sea esencial, conservar la bateria y conseguir una fuente alternativa antes de que el inversor se corte').
+diagnostico(riesgo_de_incendio_por_sobrecarga, critico, 'Reducir la carga de inmediato, desconectar los circuitos con cables calientes y revisar calibres y protecciones').
+diagnostico(autonomia_insuficiente_con_red_inestable, advertencia, 'Ampliar el banco de baterias o anadir un generador de respaldo, y registrar los cortes de la red').
 
 nivel_gravedad(critico, 1).
 nivel_gravedad(advertencia, 2).

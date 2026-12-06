@@ -41,3 +41,4 @@ sintoma(bateria_se_descarga_sin_uso, 'La bateria se descarga de noche aunque cas
 sintoma(inversor_muy_caliente, 'El inversor esta muy caliente o se apaga por temperatura').
 sintoma(cables_de_carga_calientes, 'Los cables o las tomas de las cargas estan calientes o huelen a quemado').
 sintoma(breaker_de_salida_se_dispara, 'El breaker de salida del inversor se dispara con frecuencia').
+sintoma(es_de_noche, 'Es de noche o el dia esta muy nublado').

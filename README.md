@@ -12,10 +12,11 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 
 | Funcionalidad | Estado |
 |---|---|
-| Base de conocimientos: 43 sintomas, 35 diagnosticos con gravedad y recomendacion, 39 reglas | Hecho |
+| Base de conocimientos: 44 sintomas, 38 diagnosticos con gravedad y recomendacion, 53 reglas | Hecho |
 | Categorias de reglas: bateria, paneles, red, carga y configuracion | Hecho (todas las categorias ampliadas) |
 | Meta-interprete propio con encadenamiento hacia atras | Hecho |
 | Arbol de prueba de cada diagnostico | Hecho |
+| Conclusiones intermedias encadenadas (reglas que usan la conclusion de otras reglas) | Hecho |
 | Dialogo con el usuario solo para los datos que faltan, con memoria (si / no / no se) | Hecho |
 | Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
 | Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
@@ -39,6 +40,7 @@ kb/
   red.pl           regla(IdRegla, Conclusion, Condiciones)
   carga.pl         regla(IdRegla, Conclusion, Condiciones)
   configuracion.pl regla(IdRegla, Conclusion, Condiciones)
+  inferencias.pl   reglas que encadenan conclusiones intermedias
 tests/             pruebas plunit
 ```
 
@@ -99,6 +101,7 @@ regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red]).
 - Las gravedades posibles son `critico`, `advertencia` e `informativo`; su prioridad se define con `nivel_gravedad(Gravedad, Nivel)` en `kb/diagnosticos.pl` (nivel 1 = mas grave).
 - Las condiciones de una regla se deben cumplir todas.
 - Un diagnostico puede tener varias reglas; cada una es una causa alternativa.
+- Una condicion puede ser un sintoma o la conclusion de otra regla (una conclusion intermedia, como `sin_generacion_solar`); en ese caso el arbol de prueba tiene varios niveles.
 
 ## Pruebas
 

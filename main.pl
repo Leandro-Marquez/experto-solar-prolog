@@ -5,6 +5,7 @@
 :- ensure_loaded('kb/red').
 :- ensure_loaded('kb/carga').
 :- ensure_loaded('kb/configuracion').
+:- ensure_loaded('kb/inferencias').
 :- ensure_loaded('motor').
 :- ensure_loaded('sesion').
 
