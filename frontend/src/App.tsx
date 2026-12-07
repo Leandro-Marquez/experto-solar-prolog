@@ -1,19 +1,32 @@
+
 import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import Overview from './pages/Overview'
 import Diagnosis from './pages/Diagnosis'
-import Placeholder from './pages/Placeholder'
 import History from './pages/History'
-import { clearDiagnosisHistory, deleteDiagnosisHistoryEntry, getDiagnosisHistory, saveDiagnosisHistoryEntry } from './services/history'
+import {
+  clearDiagnosisHistory,
+  deleteDiagnosisHistoryEntry,
+  getDiagnosisHistory,
+  saveDiagnosisHistoryEntry,
+} from './services/history'
 import { getHealth } from './services/api'
 import type { DiagnosisHistoryEntry, Page } from './types'
 
-const pageInfo: Record<Page, { title: string; subtitle: string; description: string }> = {
-  overview: { title: 'Resumen', subtitle: 'Una visión clara del estado de tu sistema solar.', description: '' },
-  diagnosis: { title: 'Diagnóstico', subtitle: 'Identifica incidencias y encuentra posibles soluciones.', description: '' },
-  installations: { title: 'Instalaciones', subtitle: 'Administra los sistemas solares que deseas analizar.', description: 'En este módulo podrás registrar instalaciones, inversores, paneles, baterías y conexiones.' },
-  history: { title: 'Historial', subtitle: 'Consulta los diagnósticos que has ejecutado.', description: 'Consulta los análisis realizados y sus resultados.' },
+const pageInfo: Record<Page, { title: string; subtitle: string }> = {
+  overview: {
+    title: 'Resumen',
+    subtitle: 'Una visión clara del estado de tu sistema solar.',
+  },
+  diagnosis: {
+    title: 'Diagnóstico',
+    subtitle: 'Identifica incidencias y encuentra posibles soluciones.',
+  },
+  history: {
+    title: 'Historial',
+    subtitle: 'Consulta los diagnósticos que has ejecutado.',
+  },
 }
 
 export default function App() {
@@ -75,13 +88,23 @@ export default function App() {
       <main className="main-area">
         <Topbar title={current.title} subtitle={current.subtitle} />
         <div className="page-content">
-          {activePage === 'overview'
-            ? <Overview apiStatus={apiStatus} onStartDiagnosis={() => setActivePage('diagnosis')} />
-            : activePage === 'diagnosis'
-              ? <Diagnosis apiStatus={apiStatus} onDiagnosisCompleted={handleDiagnosisCompleted} />
-              : activePage === 'history'
-                ? <History entries={history} onDelete={handleDeleteHistoryEntry} onClear={handleClearHistory} />
-                : <Placeholder title={current.title} description={current.description} onBack={() => setActivePage('overview')} />}
+          {activePage === 'overview' ? (
+            <Overview
+              apiStatus={apiStatus}
+              onStartDiagnosis={() => setActivePage('diagnosis')}
+            />
+          ) : activePage === 'diagnosis' ? (
+            <Diagnosis
+              apiStatus={apiStatus}
+              onDiagnosisCompleted={handleDiagnosisCompleted}
+            />
+          ) : (
+            <History
+              entries={history}
+              onDelete={handleDeleteHistoryEntry}
+              onClear={handleClearHistory}
+            />
+          )}
         </div>
       </main>
     </div>
