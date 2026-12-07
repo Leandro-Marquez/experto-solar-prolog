@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { Sun } from 'lucide-react'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import Diagnosis from './pages/Diagnosis'
@@ -79,22 +80,37 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} apiStatus={apiStatus} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        apiStatus={apiStatus}
+      />
+
       <main className="main-area">
         <Topbar title={current.title} subtitle={current.subtitle} />
+
         <div className="page-content">
-          {activePage === 'diagnosis' ? (
-            <Diagnosis
-              apiStatus={apiStatus}
-              onDiagnosisCompleted={handleDiagnosisCompleted}
-            />
-          ) : (
-            <History
-              entries={history}
-              onDelete={handleDeleteHistoryEntry}
-              onClear={handleClearHistory}
-            />
-          )}
+          <div
+            className={`page-transition ${activePage === 'history' ? 'history-transition' : 'diagnosis-transition'}`}
+            key={activePage}
+          >
+            <div className="navigation-sun" aria-hidden="true">
+              <Sun size={42} strokeWidth={1.3} />
+            </div>
+
+            {activePage === 'diagnosis' ? (
+              <Diagnosis
+                apiStatus={apiStatus}
+                onDiagnosisCompleted={handleDiagnosisCompleted}
+              />
+            ) : (
+              <History
+                entries={history}
+                onDelete={handleDeleteHistoryEntry}
+                onClear={handleClearHistory}
+              />
+            )}
+          </div>
         </div>
       </main>
     </div>

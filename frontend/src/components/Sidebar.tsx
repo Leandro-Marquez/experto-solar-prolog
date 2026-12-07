@@ -1,6 +1,9 @@
 
 import {
-  SearchCheck, Sun, History, Zap,
+  SearchCheck,
+  Sun,
+  History,
+  Zap,
 } from 'lucide-react'
 import type { Page } from '../types'
 
@@ -21,12 +24,22 @@ const statusText = {
   disconnected: 'Motor desconectado',
 }
 
-export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarProps) {
+export default function Sidebar({
+  activePage,
+  onNavigate,
+  apiStatus,
+}: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-mark"><Sun size={21} /></div>
-        <div className="brand-copy"><strong>Experto Solar</strong><span>SISTEMA INTELIGENTE</span></div>
+        <div className="brand-mark solar-brand-mark">
+          <Sun size={22} />
+        </div>
+
+        <div className="brand-copy">
+          <strong>Experto Solar</strong>
+          <span>SISTEMA INTELIGENTE</span>
+        </div>
       </div>
 
       <div className="workspace-label">ESPACIO DE TRABAJO</div>
@@ -37,9 +50,11 @@ export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarPr
             key={id}
             className={`nav-item ${activePage === id ? 'active' : ''}`}
             onClick={() => onNavigate(id)}
+            aria-current={activePage === id ? 'page' : undefined}
           >
             <Icon size={18} />
             <span>{label}</span>
+            {activePage === id && <span className="nav-active-indicator" />}
           </button>
         ))}
       </nav>
@@ -55,7 +70,9 @@ export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarPr
         </div>
 
         <div className="sidebar-version">
-          <Zap size={13} /> Experto Solar <span>v0.2.0</span>
+          <Zap size={13} />
+          Experto Solar
+          <span>v0.2.0</span>
         </div>
       </div>
     </aside>
