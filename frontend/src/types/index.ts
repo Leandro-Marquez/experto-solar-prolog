@@ -25,3 +25,10 @@ export interface DiagnosisResult {
   recomendacion: string
   prueba: ProofNode
 }
+
+export interface DiagnosisHistoryEntry {
+  id: string
+  createdAt: string
+  symptoms: Symptom[]
+  results: DiagnosisResult[]
+}

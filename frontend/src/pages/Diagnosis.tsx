@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, LoaderCircle, Search, SearchCheck, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { getSymptoms, runDiagnosis } from '../services/api'
-import type { DiagnosisResult, ProofNode, Symptom } from '../types'
+import type { DiagnosisHistoryEntry, DiagnosisResult, ProofNode, Symptom } from '../types'
 
 interface DiagnosisProps {
   apiStatus: 'checking' | 'connected' | 'disconnected'
+  onDiagnosisCompleted: (entry: DiagnosisHistoryEntry) => boolean
 }
 
 function ProofTree({ node, depth = 0 }: { node: ProofNode; depth?: number }) {
@@ -29,7 +30,7 @@ const severityLabels: Record<string, string> = {
   informativo: 'Informativo',
 }
 
-export default function Diagnosis({ apiStatus }: DiagnosisProps) {
+export default function Diagnosis({ apiStatus, onDiagnosisCompleted }: DiagnosisProps) {
   const [symptoms, setSymptoms] = useState<Symptom[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [query, setQuery] = useState('')
@@ -74,6 +75,13 @@ export default function Diagnosis({ apiStatus }: DiagnosisProps) {
     try {
       const data = await runDiagnosis(selected)
       setResults(data)
+      const entry: DiagnosisHistoryEntry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        createdAt: new Date().toISOString(),
+        symptoms: selected.map(id => symptoms.find(item => item.id === id) || { id, descripcion: id.replaceAll('_', ' ') }),
+        results: data,
+      }
+      if (!onDiagnosisCompleted(entry)) setError('El diagnóstico se completó, pero no se pudo guardar en el historial del navegador.')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'No se pudo ejecutar el diagnóstico.')
     } finally {
