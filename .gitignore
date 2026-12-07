@@ -1,4 +1,11 @@
 *.qlf
 *~
 .DS_Store
+
 node_modules/
+
+# Archivos generados por el frontend
+frontend/dist/
+
+# Archivos temporales de TypeScript
+*.tsbuildinfo
