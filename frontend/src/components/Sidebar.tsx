@@ -6,6 +6,7 @@ import type { Page } from '../types'
 interface SidebarProps {
   activePage: Page
   onNavigate: (page: Page) => void
+  apiStatus: 'checking' | 'connected' | 'disconnected'
 }
 
 const items: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
@@ -15,7 +16,13 @@ const items: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'history', label: 'Historial', icon: History },
 ]
 
-export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
+const statusText = {
+  checking: 'Comprobando conexión',
+  connected: 'Conectado',
+  disconnected: 'Sin conexión',
+}
+
+export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -34,10 +41,10 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
       <div className="sidebar-bottom">
         <div className="connection-card">
           <div className="connection-icon"><Activity size={16} /></div>
-          <div><strong>Motor Prolog</strong><span><i className="status-dot" /> Interfaz de demostración</span></div>
+          <div><strong>Motor Prolog</strong><span><i className={`status-dot ${apiStatus}`} /> {statusText[apiStatus]}</span></div>
         </div>
         <button className="nav-item" onClick={() => onNavigate('overview')}><Settings2 size={18} /><span>Configuración</span></button>
-        <div className="sidebar-version"><Zap size={13} /> Experto Solar <span>v0.1.0</span></div>
+        <div className="sidebar-version"><Zap size={13} /> Experto Solar <span>v0.2.0</span></div>
       </div>
     </aside>
   )

@@ -3,15 +3,16 @@ import {
   Plus, Sun, Zap, ChevronRight, Activity, SearchCheck,
 } from 'lucide-react'
 
-interface OverviewProps { onStartDiagnosis: () => void }
+interface OverviewProps {
+  apiStatus: 'checking' | 'connected' | 'disconnected'
+  onStartDiagnosis: () => void
+}
 
-const metrics = [
-  { label: 'ESTADO DEL SISTEMA', value: 'Sin conexión', detail: 'Conecta el motor Prolog para analizar', icon: Activity, tone: 'blue' },
-  { label: 'DIAGNÓSTICOS', value: '—', detail: 'Todavía no hay análisis', icon: ClipboardCheck, tone: 'green' },
-  { label: 'ALERTAS ACTIVAS', value: '—', detail: 'Esperando datos de instalación', icon: CircleAlert, tone: 'amber' },
-]
+export default function Overview({ apiStatus, onStartDiagnosis }: OverviewProps) {
+  const connected = apiStatus === 'connected'
+  const statusValue = apiStatus === 'checking' ? 'Comprobando' : connected ? 'Conectado' : 'Sin conexión'
+  const statusDetail = connected ? 'API de SWI-Prolog disponible' : apiStatus === 'checking' ? 'Consultando el servidor local' : 'Inicia el servidor Prolog para conectar'
 
-export default function Overview({ onStartDiagnosis }: OverviewProps) {
   return (
     <>
       <section className="welcome-banner">
@@ -31,51 +32,62 @@ export default function Overview({ onStartDiagnosis }: OverviewProps) {
           <div className="energy-node node-one"><Zap size={14} /></div>
           <div className="energy-node node-two"><BatteryCharging size={14} /></div>
         </div>
-        <div className="banner-decoration">ES / 001</div>
+        <div className="banner-decoration">ES / 002</div>
       </section>
 
       <section className="section-block">
         <div className="section-heading">
           <div><span className="section-kicker">VISTA GENERAL</span><h2>Resumen del sistema</h2></div>
-          <span className="updated-label"><i /> Datos de demostración</span>
+          <span className="updated-label"><i className={connected ? 'connected' : ''} /> {connected ? 'Datos del backend' : 'Esperando conexión'}</span>
         </div>
         <div className="metric-grid">
-          {metrics.map(({ label, value, detail, icon: Icon, tone }) => (
-            <article className="metric-card" key={label}>
-              <div className={`metric-icon ${tone}`}><Icon size={19} /></div>
-              <div className="metric-label">{label}</div><div className="metric-value">{value}</div>
-              <div className="metric-detail">{detail}</div>
-            </article>
-          ))}
+          <article className="metric-card">
+            <div className="metric-icon blue"><Activity size={19} /></div>
+            <div className="metric-label">ESTADO DEL MOTOR</div>
+            <div className="metric-value">{statusValue}</div>
+            <div className="metric-detail">{statusDetail}</div>
+          </article>
+          <article className="metric-card">
+            <div className="metric-icon green"><ClipboardCheck size={19} /></div>
+            <div className="metric-label">MOTOR DE INFERENCIA</div>
+            <div className="metric-value">Prolog</div>
+            <div className="metric-detail">Diagnósticos calculados en el backend</div>
+          </article>
+          <article className="metric-card">
+            <div className="metric-icon amber"><CircleAlert size={19} /></div>
+            <div className="metric-label">ESTADO DE LA INTEGRACIÓN</div>
+            <div className="metric-value">{connected ? 'Operativa' : 'Pendiente'}</div>
+            <div className="metric-detail">Comunicación local mediante HTTP y JSON</div>
+          </article>
         </div>
       </section>
 
       <section className="lower-grid">
         <article className="content-card">
           <div className="card-heading">
-            <div><span className="section-kicker">ACTIVOS</span><h3>Instalaciones</h3></div>
-            <button className="subtle-button"><Plus size={16} /> Nueva</button>
+            <div><span className="section-kicker">DIAGNÓSTICO</span><h3>Motor experto</h3></div>
+            <button className="subtle-button" onClick={onStartDiagnosis}><Plus size={16} /> Nuevo análisis</button>
           </div>
           <div className="empty-state">
             <div className="empty-illustration"><Sun size={25} /></div>
-            <strong>Aún no hay instalaciones</strong>
-            <p>Cuando registres una instalación, podrás consultar sus componentes y realizar diagnósticos.</p>
-            <button className="text-button">Conocer cómo funciona <ChevronRight size={15} /></button>
+            <strong>{connected ? 'El motor está listo' : 'Esperando al motor Prolog'}</strong>
+            <p>{connected ? 'Puedes iniciar un diagnóstico seleccionando los síntomas observados en tu instalación.' : 'Inicia el servidor SWI-Prolog para habilitar los diagnósticos reales.'}</p>
+            <button className="text-button" onClick={onStartDiagnosis}>Abrir diagnóstico <ChevronRight size={15} /></button>
           </div>
         </article>
         <article className="content-card">
           <div className="card-heading">
-            <div><span className="section-kicker">SEGUIMIENTO</span><h3>Actividad reciente</h3></div>
-            <button className="more-button" aria-label="Más opciones">•••</button>
+            <div><span className="section-kicker">INTEGRACIÓN</span><h3>Servicios locales</h3></div>
+            <div className="more-button">API</div>
           </div>
           <div className="activity-empty">
             <div className="activity-icon"><Gauge size={21} /></div>
-            <div><strong>Todo está por comenzar</strong><p>Los diagnósticos y eventos aparecerán aquí.</p></div>
+            <div><strong>Servidor HTTP de Prolog</strong><p>Puerto 8080 · /api/health</p></div>
           </div>
-          <div className="activity-foot"><span>HISTORIAL DEL SISTEMA</span><span>0 EVENTOS</span></div>
+          <div className="activity-foot"><span>ESTADO DE CONEXIÓN</span><span>{connected ? 'ACTIVO' : 'INACTIVO'}</span></div>
         </article>
       </section>
-      <div className="demo-notice"><span>i</span> Esta primera versión utiliza información de demostración. Todavía no está conectada al motor de inferencia Prolog.</div>
+      <div className="demo-notice"><span>i</span> La interfaz consulta el estado del backend local. Los diagnósticos se ejecutan en el motor Prolog, no en JavaScript.</div>
     </>
   )
 }

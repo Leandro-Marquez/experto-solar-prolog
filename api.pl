@@ -1,0 +1,84 @@
+:- use_module(library(http/http_dispatch)).
+:- use_module(library(http/http_json)).
+:- use_module(library(error)).
+
+:- http_handler(root(api/health), api_health, [method(get)]).
+:- http_handler(root(api/sintomas), api_sintomas, [method(get)]).
+:- http_handler(root(api/diagnostico), api_diagnostico, [method(post)]).
+
+api_health(_Request) :-
+    reply_json_dict(_{
+        estado: "conectado",
+        sistema: "Experto Solar",
+        motor: "SWI-Prolog"
+    }).
+
+api_sintomas(_Request) :-
+    findall(_{
+        id: IdTexto,
+        descripcion: Descripcion
+    },
+    (
+        sintoma(Id, Descripcion),
+        atom_string(Id, IdTexto)
+    ),
+    Sintomas),
+    reply_json_dict(_{sintomas: Sintomas}).
+
+api_diagnostico(Request) :-
+    catch(
+        (
+            http_read_json_dict(Request, Datos),
+            (get_dict(sintomas, Datos, SintomasJson)
+            -> true
+            ; throw(error(existence_error(key, sintomas), _))),
+            must_be(list, SintomasJson),
+            maplist(json_a_atomo, SintomasJson, Sintomas),
+            diagnosticar_con_pruebas(Sintomas, Resultados),
+            maplist(resultado_a_json, Resultados, ResultadosJson),
+            reply_json_dict(_{resultados: ResultadosJson})
+        ),
+        Error,
+        responder_error(Error)
+    ).
+
+json_a_atomo(Valor, Atomo) :-
+    (   string(Valor)
+    ->  atom_string(Atomo, Valor)
+    ;   atom(Valor)
+    ->  Atomo = Valor
+    ;   throw(error(type_error(string, Valor), _))
+    ).
+
+resultado_a_json(
+    resultado(Id, Gravedad, Recomendacion, Prueba),
+    _{
+        id: IdTexto,
+        gravedad: GravedadTexto,
+        recomendacion: Recomendacion,
+        prueba: PruebaJson
+    }
+) :-
+    atom_string(Id, IdTexto),
+    atom_string(Gravedad, GravedadTexto),
+    prueba_a_json(Prueba, PruebaJson).
+
+prueba_a_json(hecho(Sintoma), _{
+    tipo: "hecho",
+    sintoma: SintomaTexto
+}) :-
+    atom_string(Sintoma, SintomaTexto).
+
+prueba_a_json(regla(Id, Conclusion, Condiciones), _{
+    tipo: "regla",
+    id: IdTexto,
+    conclusion: ConclusionTexto,
+    condiciones: CondicionesJson
+}) :-
+    atom_string(Id, IdTexto),
+    atom_string(Conclusion, ConclusionTexto),
+    maplist(prueba_a_json, Condiciones, CondicionesJson).
+
+responder_error(Error) :-
+    message_to_string(Error, Mensaje),
+    reply_json_dict(_{error: Mensaje}, [status(400)]).
