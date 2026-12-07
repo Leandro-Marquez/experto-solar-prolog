@@ -1,6 +1,6 @@
 
 import {
-  Activity, LayoutDashboard, SearchCheck, Sun, History, Zap,
+  SearchCheck, Sun, History, Zap,
 } from 'lucide-react'
 import type { Page } from '../types'
 
@@ -10,16 +10,15 @@ interface SidebarProps {
   apiStatus: 'checking' | 'connected' | 'disconnected'
 }
 
-const items: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
+const items: { id: Page; label: string; icon: typeof SearchCheck }[] = [
   { id: 'diagnosis', label: 'Diagnóstico', icon: SearchCheck },
   { id: 'history', label: 'Historial', icon: History },
 ]
 
 const statusText = {
   checking: 'Comprobando conexión',
-  connected: 'Conectado',
-  disconnected: 'Sin conexión',
+  connected: 'Motor conectado',
+  disconnected: 'Motor desconectado',
 }
 
 export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarProps) {
@@ -41,20 +40,18 @@ export default function Sidebar({ activePage, onNavigate, apiStatus }: SidebarPr
           >
             <Icon size={18} />
             <span>{label}</span>
-            {id === 'diagnosis' && <span className="nav-dot" />}
           </button>
         ))}
       </nav>
 
       <div className="sidebar-bottom">
-        <div className="connection-card">
-          <div className="connection-icon"><Activity size={16} /></div>
-          <div>
-            <strong>Motor Prolog</strong>
-            <span>
-              <i className={`status-dot ${apiStatus}`} /> {statusText[apiStatus]}
-            </span>
-          </div>
+        <div
+          className={`motor-status ${apiStatus}`}
+          title={statusText[apiStatus]}
+          aria-label={statusText[apiStatus]}
+        >
+          <i className={`status-dot ${apiStatus}`} />
+          <span>Prolog</span>
         </div>
 
         <div className="sidebar-version">

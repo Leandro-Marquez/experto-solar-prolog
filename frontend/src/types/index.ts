@@ -1,4 +1,6 @@
-export type Page = 'overview' | 'diagnosis' | 'history'
+
+export type Page = 'diagnosis' | 'history'
+
 
 export interface ApiHealth {
   estado: string

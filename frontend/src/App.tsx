@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
-import Overview from './pages/Overview'
 import Diagnosis from './pages/Diagnosis'
 import History from './pages/History'
 import {
@@ -15,10 +14,6 @@ import { getHealth } from './services/api'
 import type { DiagnosisHistoryEntry, Page } from './types'
 
 const pageInfo: Record<Page, { title: string; subtitle: string }> = {
-  overview: {
-    title: 'Resumen',
-    subtitle: 'Una visión clara del estado de tu sistema solar.',
-  },
   diagnosis: {
     title: 'Diagnóstico',
     subtitle: 'Identifica incidencias y encuentra posibles soluciones.',
@@ -30,7 +25,7 @@ const pageInfo: Record<Page, { title: string; subtitle: string }> = {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<Page>('overview')
+  const [activePage, setActivePage] = useState<Page>('diagnosis')
   const [apiStatus, setApiStatus] = useState<'checking' | 'connected' | 'disconnected'>('checking')
   const [history, setHistory] = useState<DiagnosisHistoryEntry[]>(() => getDiagnosisHistory())
   const current = pageInfo[activePage]
@@ -88,12 +83,7 @@ export default function App() {
       <main className="main-area">
         <Topbar title={current.title} subtitle={current.subtitle} />
         <div className="page-content">
-          {activePage === 'overview' ? (
-            <Overview
-              apiStatus={apiStatus}
-              onStartDiagnosis={() => setActivePage('diagnosis')}
-            />
-          ) : activePage === 'diagnosis' ? (
+          {activePage === 'diagnosis' ? (
             <Diagnosis
               apiStatus={apiStatus}
               onDiagnosisCompleted={handleDiagnosisCompleted}
