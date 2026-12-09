@@ -48,11 +48,6 @@ hojas(regla(_, _, Pruebas), Hojas) :-
     maplist(hojas, Pruebas, Listas),
     append(Listas, Hojas).
 
-igual_a_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    atom_string(Esperado, Salida).
-
 entrada_del_menu(Sintomas, Entrada) :-
     atomic_list_concat(Sintomas, ', ', Lista),
     format(string(Entrada), "2\n~w\n\n5\n", [Lista]).

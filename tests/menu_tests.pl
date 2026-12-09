@@ -3,19 +3,6 @@
 
 :- begin_tests(menu).
 
-igual_a_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    atom_string(Esperado, Salida).
-
-contiene_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    once(sub_string(Salida, _, _, _, Esperado)).
-
-cuenta(Salida, Texto, Veces) :-
-    aggregate_all(count, sub_string(Salida, _, _, _, Texto), Veces).
-
 test(muestra_el_titulo_el_menu_y_se_despide_al_elegir_salir,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("5\n", iniciar, Salida),

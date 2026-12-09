@@ -3,19 +3,6 @@
 
 :- begin_tests(casos_borde).
 
-cuenta(Salida, Texto, Veces) :-
-    aggregate_all(count, sub_string(Salida, _, _, _, Texto), Veces).
-
-contiene_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    once(sub_string(Salida, _, _, _, Esperado)).
-
-lineas(Cantidad, Respuesta, Texto) :-
-    with_output_to(string(Texto),
-                   forall(between(1, Cantidad, _),
-                          format("~w~n", [Respuesta]))).
-
 test(acepta_los_sintomas_en_mayusculas,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("2\nBATERIA_BAJA, SIN_RED\n\n5\n", iniciar, Salida),

@@ -3,19 +3,6 @@
 
 :- begin_tests(por_que).
 
-igual_a_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    atom_string(Esperado, Salida).
-
-contiene_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    once(sub_string(Salida, _, _, _, Esperado)).
-
-cuenta(Salida, Texto, Veces) :-
-    aggregate_all(count, sub_string(Salida, _, _, _, Texto), Veces).
-
 test(reconoce_las_formas_de_pedir_la_explicacion, true(Errores == [])) :-
     findall(Texto-Obtenida,
             (   member(Texto, ["por que", "Por Que", "  por   que ", "por qu\u00e9", "porque"]),

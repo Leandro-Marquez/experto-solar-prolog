@@ -3,14 +3,6 @@
 
 :- begin_tests(presentacion).
 
-igual_a_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    atom_string(Esperado, Salida).
-
-cuenta(Salida, Texto, Veces) :-
-    aggregate_all(count, sub_string(Salida, _, _, _, Texto), Veces).
-
 test(sin_resultados_avisa_de_que_no_hay_causas) :-
     with_output_to(string(Salida), mostrar_resultados([])),
     igual_a_lineas(Salida, [ 'No se encontro ninguna causa con los sintomas indicados.'

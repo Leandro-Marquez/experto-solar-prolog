@@ -47,7 +47,7 @@ kb/
   configuracion.pl regla(IdRegla, Conclusion, Condiciones)
   inferencias.pl   reglas que encadenan conclusiones intermedias
   componentes.pl   componentes, conexiones y componente de cada sintoma y diagnostico
-tests/             pruebas plunit
+tests/             pruebas plunit (ayudas.pl reune las utilidades comunes)
 ```
 
 ## Uso

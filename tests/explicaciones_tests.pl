@@ -3,11 +3,6 @@
 
 :- begin_tests(explicar_como).
 
-igual_a_lineas(Salida, Lineas) :-
-    atomic_list_concat(Lineas, '\n', Texto),
-    atom_concat(Texto, '\n', Esperado),
-    atom_string(Esperado, Salida).
-
 resultado_de(Nombre, Resultados, Resultado) :-
     member(Resultado, Resultados),
     arg(1, Resultado, Nombre),

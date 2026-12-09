@@ -1,19 +1,5 @@
 :- use_module(library(plunit)).
 
-:- meta_predicate con_entrada(+, 0, -).
-
-con_entrada(Texto, Objetivo, Salida) :-
-    setup_call_cleanup(
-        (   open_string(Texto, Flujo),
-            set_stream(Flujo, eof_action(eof_code)),
-            current_input(Anterior),
-            set_input(Flujo)
-        ),
-        with_output_to(string(Salida), Objetivo),
-        (   set_input(Anterior),
-            close(Flujo)
-        )).
-
 :- begin_tests(dialogo).
 
 test(interpreta_las_respuestas_validas, true(Errores == [])) :-
@@ -120,11 +106,6 @@ nombres(Resultados, Nombres) :-
     findall(Nombre,
             member(resultado(Nombre, _, _, _), Resultados),
             Nombres).
-
-lineas(Cantidad, Respuesta, Texto) :-
-    with_output_to(string(Texto),
-                   forall(between(1, Cantidad, _),
-                          format("~w~n", [Respuesta]))).
 
 test(no_pregunta_lo_que_ya_se_sabe,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-

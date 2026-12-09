@@ -141,23 +141,13 @@ test(poca_autonomia_sin_red_inestable_no_basta,
 
 test(el_modo_interactivo_tambien_deduce_conclusiones_intermedias,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
-    sin_entrada(diagnosticar_preguntando([bateria_baja, sin_red, es_de_noche],
-                                         Resultados)),
+    con_entrada("",
+                diagnosticar_preguntando([bateria_baja, sin_red, es_de_noche],
+                                         Resultados),
+                _),
     findall(Nombre,
             member(resultado(Nombre, _, _, _), Resultados),
             Nombres),
     Nombres == [riesgo_corte_por_bateria_baja, apagon_inminente].
-
-sin_entrada(Objetivo) :-
-    setup_call_cleanup(
-        (   open_string("", Flujo),
-            set_stream(Flujo, eof_action(eof_code)),
-            current_input(Anterior),
-            set_input(Flujo)
-        ),
-        with_output_to(string(_), Objetivo),
-        (   set_input(Anterior),
-            close(Flujo)
-        )).
 
 :- end_tests(inferencias).

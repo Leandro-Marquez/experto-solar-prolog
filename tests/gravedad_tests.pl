@@ -2,18 +2,6 @@
 
 :- begin_tests(gravedad).
 
-sin_entrada(Objetivo) :-
-    setup_call_cleanup(
-        (   open_string("", Flujo),
-            set_stream(Flujo, eof_action(eof_code)),
-            current_input(Anterior),
-            set_input(Flujo)
-        ),
-        with_output_to(string(_), Objetivo),
-        (   set_input(Anterior),
-            close(Flujo)
-        )).
-
 nombres(Resultados, Nombres) :-
     findall(Nombre,
             member(resultado(Nombre, _, _, _), Resultados),
@@ -115,8 +103,10 @@ test(el_orden_por_gravedad_no_cambia_las_pruebas,
 
 test(el_modo_interactivo_tambien_ordena,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
-    sin_entrada(diagnosticar_preguntando([hay_sol, bateria_no_sube, bateria_caliente],
-                                         Resultados)),
+    con_entrada("",
+                diagnosticar_preguntando([hay_sol, bateria_no_sube, bateria_caliente],
+                                         Resultados),
+                _),
     nombres(Resultados, Nombres),
     Nombres == [riesgo_sobrecalentamiento_bateria, bateria_no_carga].
 
