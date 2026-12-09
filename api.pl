@@ -4,6 +4,7 @@
 
 :- http_handler(root(api/health), api_health, [method(get)]).
 :- http_handler(root(api/sintomas), api_sintomas, [method(get)]).
+:- http_handler(root(api/componentes), api_componentes, [method(get)]).
 :- http_handler(root(api/diagnostico), api_diagnostico, [method(post)]).
 
 api_health(_Request) :-
@@ -24,6 +25,43 @@ api_sintomas(_Request) :-
     ),
     Sintomas),
     reply_json_dict(_{sintomas: Sintomas}).
+
+api_componentes(_Request) :-
+    findall(ComponenteJson,
+            (   componente(Id, Nombre),
+                componente_a_json(Id, Nombre, ComponenteJson)
+            ),
+            Componentes),
+    reply_json_dict(_{componentes: Componentes}).
+
+componente_a_json(Id, Nombre, _{
+    id: IdTexto,
+    nombre: Nombre,
+    sintomas: SintomasJson,
+    diagnosticos: DiagnosticosJson,
+    conexiones: ConexionesJson
+}) :-
+    atom_string(Id, IdTexto),
+    findall(_{
+        id: SintomaTexto,
+        descripcion: Descripcion
+    },
+    (   sintoma_en(Sintoma, Id),
+        sintoma(Sintoma, Descripcion),
+        atom_string(Sintoma, SintomaTexto)
+    ), SintomasJson),
+    findall(_{
+        id: DiagnosticoTexto,
+        gravedad: GravedadTexto,
+        recomendacion: Recomendacion
+    },
+    (   diagnostico_en(Diagnostico, Id),
+        diagnostico(Diagnostico, Gravedad, Recomendacion),
+        atom_string(Diagnostico, DiagnosticoTexto),
+        atom_string(Gravedad, GravedadTexto)
+    ), DiagnosticosJson),
+    componentes_conectados(Id, Conexiones),
+    maplist(atom_string, Conexiones, ConexionesJson).
 
 api_diagnostico(Request) :-
     catch(
