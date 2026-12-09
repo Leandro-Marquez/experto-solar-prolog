@@ -95,7 +95,8 @@ sintomas_de_la_linea(Linea, Sintomas) :-
     findall(Sintoma,
             (   member(Parte, Partes),
                 Parte \== "",
-                atom_string(Sintoma, Parte)
+                atom_string(Original, Parte),
+                downcase_atom(Original, Sintoma)
             ),
             Sintomas).
 
