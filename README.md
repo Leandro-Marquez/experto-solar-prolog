@@ -21,7 +21,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
 | Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
 | Validacion de los sintomas recibidos | Hecho |
-| Representacion explicita de los componentes de la instalacion | Pendiente |
+| Componentes de la instalacion, sus conexiones y el componente de cada sintoma y diagnostico | Hecho |
 | Explicacion "como": el arbol de prueba en texto | Hecho |
 | Explicacion "por que" durante las preguntas | Hecho |
 | Menu interactivo y casos de ejemplo completos | Pendiente |
@@ -43,6 +43,7 @@ kb/
   carga.pl         regla(IdRegla, Conclusion, Condiciones)
   configuracion.pl regla(IdRegla, Conclusion, Condiciones)
   inferencias.pl   reglas que encadenan conclusiones intermedias
+  componentes.pl   componentes, conexiones y componente de cada sintoma y diagnostico
 tests/             pruebas plunit
 ```
 
@@ -122,6 +123,7 @@ regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red]).
 - Las condiciones de una regla se deben cumplir todas.
 - Un diagnostico puede tener varias reglas; cada una es una causa alternativa.
 - Una condicion puede ser un sintoma o la conclusion de otra regla (una conclusion intermedia, como `sin_generacion_solar`); en ese caso el arbol de prueba tiene varios niveles.
+- `kb/componentes.pl` describe los 6 componentes (paneles, baterias, inversor, red, cargas y configuracion), como se conectan (`conexion/2`) y a que componente pertenece cada sintoma (`sintoma_en/2`) y cada diagnostico (`diagnostico_en/2`).
 
 ## Pruebas
 

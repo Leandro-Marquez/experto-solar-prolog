@@ -89,3 +89,19 @@ nivel_de(Gravedad, Nivel) :-
     ->  true
     ;   Nivel = 99
     ).
+
+componentes_afectados(Resultados, Componentes) :-
+    findall(Componente,
+            (   member(resultado(Diagnostico, _, _, _), Resultados),
+                diagnostico_en(Diagnostico, Componente)
+            ),
+            Lista),
+    list_to_set(Lista, Componentes).
+
+componentes_conectados(Componente, Conectados) :-
+    findall(Otro,
+            (   conexion(Componente, Otro)
+            ;   conexion(Otro, Componente)
+            ),
+            Lista),
+    list_to_set(Lista, Conectados).
