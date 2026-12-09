@@ -10,6 +10,7 @@
 :- ensure_loaded('motor').
 :- ensure_loaded('sesion').
 :- ensure_loaded('explicaciones').
+:- ensure_loaded('presentacion').
 
 listar_reglas :-
     forall(regla(Id, Conclusion, Condiciones),

@@ -34,6 +34,7 @@ main.pl            carga todo el sistema
 motor.pl           meta-interprete y predicados de diagnostico
 sesion.pl          memoria de respuestas y dialogo con el usuario
 explicaciones.pl   explicaciones del razonamiento (como y por que)
+presentacion.pl    formato de los resultados (gravedad, componente y recomendacion)
 kb/
   sintomas.pl      sintoma(Id, Descripcion)
   diagnosticos.pl  diagnostico(Id, Gravedad, Recomendacion)
@@ -82,6 +83,20 @@ Como se llego a riesgo_corte_por_bateria_baja:
   Regla bateria_01: riesgo_corte_por_bateria_baja se cumple porque:
     - El voltaje de la bateria esta por debajo del minimo recomendado: confirmado
     - No hay suministro de la red electrica: confirmado
+```
+
+Mostrar los resultados con gravedad, componente y recomendacion:
+
+```prolog
+?- diagnosticar_con_pruebas([bateria_baja, sin_red], R), mostrar_resultados(R).
+Causas probables (1), de mayor a menor gravedad:
+
+1. riesgo_corte_por_bateria_baja [CRITICO]
+   Componente: Banco de baterias
+   Recomendacion: Desconectar las cargas no esenciales hasta recuperar la red o el sol
+
+Resumen por gravedad: critico 1, advertencia 0, informativo 0.
+Componentes a revisar: Banco de baterias
 ```
 
 Los resultados salen ordenados por gravedad: primero `critico`, luego `advertencia` y por ultimo `informativo`. A igual gravedad se respeta el orden de la base de conocimientos.
