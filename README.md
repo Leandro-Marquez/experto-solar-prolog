@@ -18,7 +18,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Arbol de prueba de cada diagnostico | Hecho |
 | Conclusiones intermedias encadenadas (reglas que usan la conclusion de otras reglas) | Hecho |
 | Dialogo con el usuario solo para los datos que faltan, con memoria (si / no / no se) | Hecho |
-| Pruebas automaticas con plunit | Hecho (se amplian con cada funcionalidad) |
+| Pruebas automaticas con plunit: consistencia de la KB, motor, explicaciones, menu, casos de ejemplo y regresion | Hecho |
 | Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
 | Validacion de los sintomas recibidos | Hecho |
 | Componentes de la instalacion, sus conexiones y el componente de cada sintoma y diagnostico | Hecho |
@@ -260,7 +260,7 @@ Desde la raiz del repositorio:
 swipl tests/correr.pl
 ```
 
-Las pruebas comprueban la consistencia de la base de conocimientos, el motor de inferencia, el arbol de prueba, la memoria de respuestas y el dialogo con respuestas simuladas.
+Las pruebas comprueban la consistencia de la base de conocimientos (sin ciclos, sin sintomas huerfanos, cada sintoma y diagnostico con su componente), el motor de inferencia, el arbol de prueba, la memoria de respuestas, el dialogo con respuestas simuladas, las explicaciones "como" y "por que", el menu con entradas simuladas, ocho casos de ejemplo completos y una suite de regresion que comprueba que cada regla y cada diagnostico se pueden alcanzar. Para simular al usuario se usa `con_entrada/3`, de `tests/ayudas.pl`.
 
 ## Entrega
 
