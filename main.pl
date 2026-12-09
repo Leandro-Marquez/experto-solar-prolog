@@ -11,6 +11,7 @@
 :- ensure_loaded('sesion').
 :- ensure_loaded('explicaciones').
 :- ensure_loaded('presentacion').
+:- ensure_loaded('menu').
 
 listar_reglas :-
     forall(regla(Id, Conclusion, Condiciones),

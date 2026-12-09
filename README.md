@@ -24,7 +24,8 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Componentes de la instalacion, sus conexiones y el componente de cada sintoma y diagnostico | Hecho |
 | Explicacion "como": el arbol de prueba en texto | Hecho |
 | Explicacion "por que" durante las preguntas | Hecho |
-| Menu interactivo y casos de ejemplo completos | Pendiente |
+| Menu interactivo (preguntas, sintomas conocidos, componentes y reglas) | Hecho |
+| Casos de ejemplo completos como pruebas automaticas | Pendiente |
 | Comentarios en todo el codigo | Pendiente (ultimo paso) |
 
 ## Estructura
@@ -35,6 +36,7 @@ motor.pl           meta-interprete y predicados de diagnostico
 sesion.pl          memoria de respuestas y dialogo con el usuario
 explicaciones.pl   explicaciones del razonamiento (como y por que)
 presentacion.pl    formato de los resultados (gravedad, componente y recomendacion)
+menu.pl            menu interactivo (iniciar/0)
 kb/
   sintomas.pl      sintoma(Id, Descripcion)
   diagnosticos.pl  diagnostico(Id, Gravedad, Recomendacion)
@@ -50,7 +52,15 @@ tests/             pruebas plunit
 
 ## Uso
 
-Desde la raiz del repositorio:
+Desde la raiz del repositorio, para abrir el menu interactivo:
+
+```
+swipl -s main.pl -g iniciar -t halt
+```
+
+El menu permite diagnosticar respondiendo preguntas, diagnosticar indicando los sintomas conocidos (separados por comas), ver los componentes con sus sintomas y ver las reglas. Despues de cada diagnostico se puede pedir como se llego a cualquier causa escribiendo su numero.
+
+Tambien se puede trabajar directamente con los predicados desde el interprete:
 
 ```
 swipl -s main.pl
