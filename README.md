@@ -133,6 +133,101 @@ Se pregunta esto porque se intenta comprobar riesgo_corte_por_bateria_baja con l
 
 En una cadena de reglas, la explicacion sube nivel a nivel hasta el diagnostico que se intenta comprobar. Un sintoma ya respondido no se vuelve a preguntar, y si una condicion de una regla se responde `no`, no se preguntan las demas condiciones de esa regla.
 
+## Guia de uso
+
+### 1. Abrir el menu
+
+```
+swipl -s main.pl -g iniciar -t halt
+```
+
+Se elige una opcion escribiendo su numero y pulsando Enter. Al terminar la entrada (Ctrl+D) el programa se despide solo.
+
+### 2. Diagnosticar respondiendo preguntas
+
+La opcion 1 pregunta solo lo que hace falta. Se responde `si`, `no`, `no se` o `por que`. Con `por que` el sistema explica para que regla pregunta eso y vuelve a preguntar:
+
+```
+Opcion: 1
+
+El voltaje de la bateria esta por debajo del minimo recomendado
+Se cumple? (si/no/no se/por que): si
+
+No hay suministro de la red electrica
+Se cumple? (si/no/no se/por que): por que
+Se pregunta esto porque se intenta comprobar riesgo_corte_por_bateria_baja con la regla bateria_01:
+  - El voltaje de la bateria esta por debajo del minimo recomendado: ya se cumple
+  - No hay suministro de la red electrica: se esta preguntando ahora
+
+No hay suministro de la red electrica
+Se cumple? (si/no/no se/por que): si
+
+Hay radiacion solar suficiente
+Se cumple? (si/no/no se/por que): ...
+```
+
+Un sintoma que ya se respondio no se vuelve a preguntar, y si una condicion de una regla es `no`, no se preguntan las demas condiciones de esa regla.
+
+### 3. Diagnosticar con los sintomas ya conocidos y ver como se llego a una causa
+
+La opcion 2 evita las preguntas: se escriben los sintomas separados por comas. Despues de los resultados se puede escribir el numero de una causa para ver su explicacion. Ejemplo completo (lo que se escribe es la linea que sigue a cada pregunta):
+
+```
+Experto Solar: diagnostico de fallas en instalaciones solares
+
+Que desea hacer?
+  1. Diagnosticar respondiendo preguntas
+  2. Diagnosticar indicando los sintomas conocidos
+  3. Ver los componentes y sus sintomas
+  4. Ver las reglas
+  5. Salir
+Opcion: 2
+
+Indique los sintomas separados por comas (por ejemplo: bateria_baja, sin_red):
+> es_de_noche, sin_red, bateria_baja
+
+Causas probables (2), de mayor a menor gravedad:
+
+1. riesgo_corte_por_bateria_baja [CRITICO]
+   Componente: Banco de baterias
+   Recomendacion: Desconectar las cargas no esenciales hasta recuperar la red o el sol
+
+2. apagon_inminente [CRITICO]
+   Componente: Banco de baterias
+   Recomendacion: Apagar todo lo que no sea esencial, conservar la bateria y conseguir una fuente alternativa antes de que el inversor se corte
+
+Resumen por gravedad: critico 2, advertencia 0, informativo 0.
+Componentes a revisar: Banco de baterias
+
+Escriba el numero de una causa (1-2) para ver como se llego a ella, o pulse Enter para volver: 2
+
+Como se llego a apagon_inminente:
+  Regla inferencia_05: apagon_inminente se cumple porque:
+    - El voltaje de la bateria esta por debajo del minimo recomendado: confirmado
+    Regla inferencia_04: sin_fuentes_de_energia se cumple porque:
+      - No hay suministro de la red electrica: confirmado
+      Regla inferencia_01: sin_generacion_solar se cumple porque:
+        - Es de noche o el dia esta muy nublado: confirmado
+
+Escriba el numero de una causa (1-2) para ver como se llego a ella, o pulse Enter para volver: 
+
+Que desea hacer?
+  1. Diagnosticar respondiendo preguntas
+  2. Diagnosticar indicando los sintomas conocidos
+  3. Ver los componentes y sus sintomas
+  4. Ver las reglas
+  5. Salir
+Opcion: 5
+
+Hasta luego.
+```
+
+### 4. Como leer el resultado
+
+- Las causas salen de mayor a menor gravedad: `CRITICO` (riesgo para las personas o la instalacion), `ADVERTENCIA` (puede empeorar) e `INFORMATIVO` (a revisar con calma).
+- Cada causa indica el componente de la instalacion afectado y la accion recomendada.
+- El resumen final cuenta las causas por gravedad y lista los componentes a revisar.
+
 ## Base de conocimientos
 
 ```prolog
@@ -149,6 +244,13 @@ regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red]).
 - Un diagnostico puede tener varias reglas; cada una es una causa alternativa.
 - Una condicion puede ser un sintoma o la conclusion de otra regla (una conclusion intermedia, como `sin_generacion_solar`); en ese caso el arbol de prueba tiene varios niveles.
 - `kb/componentes.pl` describe los 6 componentes (paneles, baterias, inversor, red, cargas y configuracion), como se conectan (`conexion/2`) y a que componente pertenece cada sintoma (`sintoma_en/2`) y cada diagnostico (`diagnostico_en/2`).
+
+## Como ampliar la base de conocimientos
+
+1. Si hace falta un sintoma nuevo, anadirlo a `kb/sintomas.pl` y asignarle un componente con `sintoma_en/2` en `kb/componentes.pl`.
+2. Si hace falta un diagnostico nuevo, anadirlo a `kb/diagnosticos.pl` con su gravedad y su recomendacion, y asignarle un componente con `diagnostico_en/2`.
+3. Escribir la regla en el archivo de su categoria (`kb/bateria.pl`, `kb/paneles.pl`, `kb/red.pl`, `kb/carga.pl`, `kb/configuracion.pl`) o en `kb/inferencias.pl` si usa conclusiones intermedias. Usar un identificador nuevo y que sus condiciones sean sintomas o conclusiones de otras reglas.
+4. Ejecutar `swipl tests/correr.pl`: las pruebas de consistencia avisan si falta algo (un sintoma sin componente, una regla con una condicion desconocida, un ciclo, etc.).
 
 ## Pruebas
 
