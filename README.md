@@ -22,7 +22,8 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Orden de los diagnosticos por gravedad (criticos primero) | Hecho |
 | Validacion de los sintomas recibidos | Hecho |
 | Representacion explicita de los componentes de la instalacion | Pendiente |
-| Explicaciones "como" y "por que" | Pendiente |
+| Explicacion "como": el arbol de prueba en texto | Hecho |
+| Explicacion "por que" durante las preguntas | Pendiente |
 | Menu interactivo y casos de ejemplo completos | Pendiente |
 | Comentarios en todo el codigo | Pendiente (ultimo paso) |
 
@@ -32,6 +33,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 main.pl            carga todo el sistema
 motor.pl           meta-interprete y predicados de diagnostico
 sesion.pl          memoria de respuestas y dialogo con el usuario
+explicaciones.pl   explicaciones del razonamiento (como y por que)
 kb/
   sintomas.pl      sintoma(Id, Descripcion)
   diagnosticos.pl  diagnostico(Id, Gravedad, Recomendacion)
@@ -69,6 +71,16 @@ Resultados = [resultado(riesgo_corte_por_bateria_baja, critico,
               'Desconectar las cargas no esenciales hasta recuperar la red o el sol',
               regla(bateria_01, riesgo_corte_por_bateria_baja,
                     [hecho(bateria_baja), hecho(sin_red)]))].
+```
+
+Explicar como se llego a una causa:
+
+```prolog
+?- diagnosticar_con_pruebas([bateria_baja, sin_red], [R]), explicar_como(R).
+Como se llego a riesgo_corte_por_bateria_baja:
+  Regla bateria_01: riesgo_corte_por_bateria_baja se cumple porque:
+    - El voltaje de la bateria esta por debajo del minimo recomendado: confirmado
+    - No hay suministro de la red electrica: confirmado
 ```
 
 Los resultados salen ordenados por gravedad: primero `critico`, luego `advertencia` y por ultimo `informativo`. A igual gravedad se respeta el orden de la base de conocimientos.

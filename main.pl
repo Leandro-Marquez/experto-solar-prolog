@@ -8,6 +8,7 @@
 :- ensure_loaded('kb/inferencias').
 :- ensure_loaded('motor').
 :- ensure_loaded('sesion').
+:- ensure_loaded('explicaciones').
 
 listar_reglas :-
     forall(regla(Id, Conclusion, Condiciones),
