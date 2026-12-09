@@ -13,6 +13,21 @@ export interface Symptom {
   descripcion: string
 }
 
+
+export interface ComponentDiagnosis {
+  id: string
+  gravedad: 'critico' | 'advertencia' | 'informativo' | string
+  recomendacion: string
+}
+
+export interface SolarComponent {
+  id: string
+  nombre: string
+  sintomas: Symptom[]
+  diagnosticos: ComponentDiagnosis[]
+  conexiones: string[]
+}
+
 export interface ProofNode {
   tipo: 'hecho' | 'regla'
   sintoma?: string
