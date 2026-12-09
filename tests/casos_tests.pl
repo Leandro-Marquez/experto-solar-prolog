@@ -1,8 +1,13 @@
+% Casos de ejemplo completos, de los sintomas al resultado, pasando tambien por el menu.
+
 
 :- use_module(library(plunit)).
 
+% Unidad de pruebas: casos_de_ejemplo.
 :- begin_tests(casos_de_ejemplo).
 
+% escenario(Nombre, Sintomas, Diagnosticos, Componentes): un caso de ejemplo con lo que
+% se espera obtener.
 escenario(apagon_nocturno,
          [es_de_noche, sin_red, bateria_baja],
          [riesgo_corte_por_bateria_baja, apagon_inminente],
@@ -43,19 +48,23 @@ escenario(instalacion_sana,
          [],
          []).
 
+% hojas(+Prueba, -Sintomas): sintomas de las hojas del arbol de prueba, de izquierda a derecha.
 hojas(hecho(Sintoma), [Sintoma]).
 hojas(regla(_, _, Pruebas), Hojas) :-
     maplist(hojas, Pruebas, Listas),
     append(Listas, Hojas).
 
+% entrada_del_menu(+Sintomas, -Entrada): opcion 2 del menu con esos sintomas, Enter y salir.
 entrada_del_menu(Sintomas, Entrada) :-
     atomic_list_concat(Sintomas, ', ', Lista),
     format(string(Entrada), "2\n~w\n\n5\n", [Lista]).
 
+% Prueba: hay al menos ocho escenarios.
 test(hay_al_menos_ocho_escenarios) :-
     aggregate_all(count, escenario(_, _, _, _), Cantidad),
     Cantidad >= 8.
 
+% Prueba: cada escenario da los diagnosticos esperados.
 test(cada_escenario_da_los_diagnosticos_esperados,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Nombre-Obtenidos,
@@ -66,6 +75,7 @@ test(cada_escenario_da_los_diagnosticos_esperados,
             Errores),
     Errores == [].
 
+% Prueba: cada escenario afecta a los componentes esperados.
 test(cada_escenario_afecta_a_los_componentes_esperados,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Nombre-Obtenidos,
@@ -77,10 +87,12 @@ test(cada_escenario_afecta_a_los_componentes_esperados,
             Errores),
     Errores == [].
 
+% Prueba: los escenarios dan resultados distintos.
 test(los_escenarios_dan_resultados_distintos) :-
     findall(Diagnosticos, escenario(_, _, Diagnosticos, _), Lista),
     is_set(Lista).
 
+% Prueba: la instalacion sana no da causas.
 test(la_instalacion_sana_no_da_causas,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     escenario(instalacion_sana, Sintomas, [], []),
@@ -88,6 +100,7 @@ test(la_instalacion_sana_no_da_causas,
     with_output_to(string(Salida), mostrar_resultados(Resultados)),
     igual_a_lineas(Salida, ['No se encontro ninguna causa con los sintomas indicados.']).
 
+% Prueba: las causas de cada escenario salen de mayor a menor gravedad.
 test(las_causas_de_cada_escenario_salen_de_mayor_a_menor_gravedad,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Nombre,
@@ -104,6 +117,7 @@ test(las_causas_de_cada_escenario_salen_de_mayor_a_menor_gravedad,
             Desordenados),
     Desordenados == [].
 
+% Prueba: cada causa se explica solo con sintomas del escenario.
 test(cada_causa_se_explica_solo_con_sintomas_del_escenario,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Nombre-Diagnostico,
@@ -117,6 +131,7 @@ test(cada_causa_se_explica_solo_con_sintomas_del_escenario,
             Ajenos),
     Ajenos == [].
 
+% Prueba: la pantalla anuncia las causas de cada escenario desde el menu.
 test(la_pantalla_anuncia_las_causas_de_cada_escenario_desde_el_menu,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Nombre,
@@ -133,6 +148,7 @@ test(la_pantalla_anuncia_las_causas_de_cada_escenario_desde_el_menu,
             Sin_anuncio),
     Sin_anuncio == [].
 
+% Prueba: sesion completa del apagon nocturno con la explicacion de la causa 2.
 test(sesion_completa_del_apagon_nocturno_con_la_explicacion_de_la_causa_2,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("2\nes_de_noche, sin_red, bateria_baja\n2\n\n5\n", iniciar, Salida),

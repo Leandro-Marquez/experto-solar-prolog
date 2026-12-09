@@ -1,13 +1,18 @@
+% Pruebas del formato en que se muestran los resultados.
+
 
 :- use_module(library(plunit)).
 
+% Unidad de pruebas: presentacion.
 :- begin_tests(presentacion).
 
+% Prueba: sin resultados avisa de que no hay causas.
 test(sin_resultados_avisa_de_que_no_hay_causas) :-
     with_output_to(string(Salida), mostrar_resultados([])),
     igual_a_lineas(Salida, [ 'No se encontro ninguna causa con los sintomas indicados.'
                   ]).
 
+% Prueba: muestra una causa con gravedad componente y recomendacion.
 test(muestra_una_causa_con_gravedad_componente_y_recomendacion,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_baja, sin_red], Resultados),
@@ -22,6 +27,7 @@ test(muestra_una_causa_con_gravedad_componente_y_recomendacion,
                     'Componentes a revisar: Banco de baterias'
                   ]).
 
+% Prueba: muestra varias causas numeradas de mayor a menor gravedad.
 test(muestra_varias_causas_numeradas_de_mayor_a_menor_gravedad,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([cortes_de_red_frecuentes, voltaje_red_fuera_de_rango,
@@ -46,6 +52,7 @@ test(muestra_varias_causas_numeradas_de_mayor_a_menor_gravedad,
                     'Componentes a revisar: Conexion a la red electrica'
                   ]).
 
+% Prueba: las gravedades salen en orden en la pantalla.
 test(las_gravedades_salen_en_orden_en_la_pantalla,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([cortes_de_red_frecuentes, voltaje_red_fuera_de_rango,
@@ -58,6 +65,7 @@ test(las_gravedades_salen_en_orden_en_la_pantalla,
     Critico < Advertencia,
     Advertencia < Informativo.
 
+% Prueba: el resumen cuenta cada gravedad.
 test(el_resumen_cuenta_cada_gravedad,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_hinchada, cable_pv_danado, bornes_sulfatados],
@@ -66,6 +74,7 @@ test(el_resumen_cuenta_cada_gravedad,
     once(sub_string(Salida, _, _, _,
                     "Resumen por gravedad: critico 2, advertencia 1, informativo 0.")).
 
+% Prueba: los componentes a revisar no se repiten.
 test(los_componentes_a_revisar_no_se_repiten,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_hinchada, cable_pv_danado, bornes_sulfatados],
@@ -76,6 +85,7 @@ test(los_componentes_a_revisar_no_se_repiten,
     cuenta(Salida, "Componentes a revisar:", Veces),
     Veces == 1.
 
+% Prueba: muestra el nombre legible del componente y no su identificador.
 test(muestra_el_nombre_legible_del_componente_y_no_su_identificador,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_baja, sin_red], Resultados),
@@ -83,6 +93,7 @@ test(muestra_el_nombre_legible_del_componente_y_no_su_identificador,
     once(sub_string(Salida, _, _, _, "Componente: Banco de baterias")),
     \+ sub_string(Salida, _, _, _, "Componente: bateria").
 
+% Prueba: la numeracion es consecutiva.
 test(la_numeracion_es_consecutiva,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_hinchada, cable_pv_danado, bornes_sulfatados],
@@ -93,6 +104,7 @@ test(la_numeracion_es_consecutiva,
     once(sub_string(Salida, _, _, _, "\n3. ")),
     \+ sub_string(Salida, _, _, _, "\n4. ").
 
+% Prueba: no cambia la sesion.
 test(no_cambia_la_sesion,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     diagnosticar_con_pruebas([bateria_baja, sin_red], Resultados),

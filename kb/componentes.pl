@@ -1,3 +1,8 @@
+% Componentes de la instalacion, como se conectan y a cual pertenece cada sintoma y
+% cada diagnostico.
+
+% componente(Id, Nombre): componentes de la instalacion. configuracion no es una pieza
+% fisica, sino la configuracion del inversor.
 componente(paneles, 'Paneles solares').
 componente(bateria, 'Banco de baterias').
 componente(inversor, 'Inversor').
@@ -5,6 +10,7 @@ componente(red, 'Conexion a la red electrica').
 componente(carga, 'Cargas conectadas').
 componente(configuracion, 'Configuracion del inversor').
 
+% sintoma_en(Sintoma, Componente): componente al que pertenece cada sintoma.
 sintoma_en(bateria_baja, bateria).
 sintoma_en(bateria_no_sube, bateria).
 sintoma_en(sin_red, red).
@@ -50,6 +56,7 @@ sintoma_en(cables_de_carga_calientes, carga).
 sintoma_en(breaker_de_salida_se_dispara, inversor).
 sintoma_en(es_de_noche, paneles).
 
+% diagnostico_en(Diagnostico, Componente): componente al que afecta cada diagnostico.
 diagnostico_en(riesgo_corte_por_bateria_baja, bateria).
 diagnostico_en(bateria_no_carga, bateria).
 diagnostico_en(revisar_paneles_o_fusible_pv, paneles).
@@ -89,6 +96,9 @@ diagnostico_en(apagon_inminente, bateria).
 diagnostico_en(riesgo_de_incendio_por_sobrecarga, carga).
 diagnostico_en(autonomia_insuficiente_con_red_inestable, red).
 
+% conexion(A, B): A y B estan unidos. Los paneles, la bateria, la red y la configuracion
+% llegan al inversor, y el inversor alimenta las cargas. componentes_conectados/2
+% la usa sin importar el sentido.
 conexion(paneles, inversor).
 conexion(bateria, inversor).
 conexion(red, inversor).

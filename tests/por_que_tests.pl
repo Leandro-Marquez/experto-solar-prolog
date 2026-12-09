@@ -1,8 +1,12 @@
+% Pruebas de la explicacion "por que" durante las preguntas.
+
 
 :- use_module(library(plunit)).
 
+% Unidad de pruebas: por_que.
 :- begin_tests(por_que).
 
+% Prueba: reconoce las formas de pedir la explicacion.
 test(reconoce_las_formas_de_pedir_la_explicacion, true(Errores == [])) :-
     findall(Texto-Obtenida,
             (   member(Texto, ["por que", "Por Que", "  por   que ", "por qu\u00e9", "porque"]),
@@ -11,10 +15,12 @@ test(reconoce_las_formas_de_pedir_la_explicacion, true(Errores == [])) :-
             ),
             Errores).
 
+% Prueba: la interrogacion sigue siendo no se.
 test(la_interrogacion_sigue_siendo_no_se) :-
     interpretar_respuesta("?", Respuesta),
     Respuesta == no_se.
 
+% Prueba: explica la pregunta dentro de una regla simple.
 test(explica_la_pregunta_dentro_de_una_regla_simple) :-
     with_output_to(string(Salida),
                    explicar_por_que(sin_red, [regla(bateria_01, riesgo_corte_por_bateria_baja, [bateria_baja, sin_red])])),
@@ -23,6 +29,7 @@ test(explica_la_pregunta_dentro_de_una_regla_simple) :-
                     '  - No hay suministro de la red electrica: se esta preguntando ahora'
                   ]).
 
+% Prueba: explica la cadena completa de reglas anidadas.
 test(explica_la_cadena_completa_de_reglas_anidadas) :-
     with_output_to(string(Salida),
                    explicar_por_que(es_de_noche,
@@ -43,11 +50,13 @@ test(explica_la_cadena_completa_de_reglas_anidadas) :-
                     '  - sin_fuentes_de_energia: se esta comprobando'
                   ]).
 
+% Prueba: sin regla en curso lo dice.
 test(sin_regla_en_curso_lo_dice) :-
     with_output_to(string(Salida), explicar_por_que(sin_red, [])),
     igual_a_lineas(Salida, [ 'Esta pregunta no forma parte de ninguna regla en curso.'
                   ]).
 
+% Prueba: preguntar sin contexto explica que no hay regla.
 test(preguntar_sin_contexto_explica_que_no_hay_regla,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("por que\nno\n", preguntar(sin_red, Respuesta), Salida),
@@ -56,6 +65,7 @@ test(preguntar_sin_contexto_explica_que_no_hay_regla,
     Preguntas == 2,
     once(sub_string(Salida, _, _, _, "no forma parte de ninguna regla en curso")).
 
+% Prueba: preguntar con contexto muestra la regla y vuelve a preguntar.
 test(preguntar_con_contexto_muestra_la_regla_y_vuelve_a_preguntar,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("por que\nsi\n",
@@ -69,12 +79,14 @@ test(preguntar_con_contexto_muestra_la_regla_y_vuelve_a_preguntar,
                     '  - No hay suministro de la red electrica: se esta preguntando ahora'
                   ]).
 
+% Prueba: pedir la explicacion no se guarda como respuesta.
 test(pedir_la_explicacion_no_se_guarda_como_respuesta,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("por que\nsi\n", confirmar_sintoma(sin_red), _),
     respuestas_actuales(Respuestas),
     Respuestas == [sin_red-si].
 
+% Prueba: en el diagnostico la explicacion nombra la regla en curso.
 test(en_el_diagnostico_la_explicacion_nombra_la_regla_en_curso,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     con_entrada("por que\nsi\n",
@@ -86,6 +98,7 @@ test(en_el_diagnostico_la_explicacion_nombra_la_regla_en_curso,
                     '  - No hay suministro de la red electrica: se esta preguntando ahora'
                   ]).
 
+% Prueba: en una cadena de reglas la explicacion sube hasta el diagnostico.
 test(en_una_cadena_de_reglas_la_explicacion_sube_hasta_el_diagnostico,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     registrar_hecho(bateria_baja),
@@ -111,6 +124,7 @@ test(en_una_cadena_de_reglas_la_explicacion_sube_hasta_el_diagnostico,
                     '  - sin_fuentes_de_energia: se esta comprobando'
                   ]).
 
+% Prueba: demostrar preguntando sin contexto sigue funcionando.
 test(demostrar_preguntando_sin_contexto_sigue_funcionando,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     registrar_hecho(bateria_baja),

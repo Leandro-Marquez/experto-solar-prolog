@@ -26,7 +26,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Explicacion "por que" durante las preguntas | Hecho |
 | Menu interactivo (preguntas, sintomas conocidos, componentes y reglas) | Hecho |
 | Casos de ejemplo completos como pruebas automaticas | Hecho |
-| Comentarios en todo el codigo | Pendiente (ultimo paso) |
+| Comentarios en todo el codigo | Hecho |
 
 ## Estructura
 

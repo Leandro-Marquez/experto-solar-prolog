@@ -1,8 +1,13 @@
+% Suite de regresion: cada diagnostico y cada regla se pueden alcanzar.
+
 
 :- use_module(library(plunit)).
 
+% Unidad de pruebas: regresion.
 :- begin_tests(regresion).
 
+% derivacion(+Objetivo, -Sintomas): sintomas que bastan para demostrar el objetivo (una
+% alternativa por cada regla).
 derivacion(Objetivo, [Objetivo]) :-
     sintoma(Objetivo, _),
     !.
@@ -10,6 +15,7 @@ derivacion(Objetivo, Sintomas) :-
     regla(_, Objetivo, Condiciones),
     derivacion_de_todas(Condiciones, Sintomas).
 
+% derivacion_de_todas(+Condiciones, -Sintomas): sintomas que demuestran todas las condiciones.
 derivacion_de_todas([], []).
 derivacion_de_todas([Condicion|Resto], Sintomas) :-
     derivacion(Condicion, Primeros),
@@ -17,6 +23,7 @@ derivacion_de_todas([Condicion|Resto], Sintomas) :-
     append(Primeros, Siguientes, Juntos),
     sort(Juntos, Sintomas).
 
+% regla_alcanzable(+Id): hay sintomas con los que la conclusion se demuestra con esa regla.
 regla_alcanzable(Id) :-
     regla(Id, Conclusion, Condiciones),
     derivacion_de_todas(Condiciones, Sintomas),
@@ -25,6 +32,7 @@ regla_alcanzable(Id) :-
     demostrar(Conclusion, regla(Id, Conclusion, _)),
     !.
 
+% Prueba: todo diagnostico tiene alguna derivacion.
 test(todo_diagnostico_tiene_alguna_derivacion,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Diagnostico,
@@ -34,6 +42,7 @@ test(todo_diagnostico_tiene_alguna_derivacion,
             Sin_derivacion),
     Sin_derivacion == [].
 
+% Prueba: todo diagnostico se alcanza con cada una de sus derivaciones.
 test(todo_diagnostico_se_alcanza_con_cada_una_de_sus_derivaciones,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Diagnostico-Sintomas,
@@ -45,6 +54,7 @@ test(todo_diagnostico_se_alcanza_con_cada_una_de_sus_derivaciones,
             Fallos),
     Fallos == [].
 
+% Prueba: toda regla es alcanzable.
 test(toda_regla_es_alcanzable,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Id,
@@ -54,6 +64,7 @@ test(toda_regla_es_alcanzable,
             Inalcanzables),
     Inalcanzables == [].
 
+% Prueba: todo sintoma forma parte de alguna derivacion.
 test(todo_sintoma_forma_parte_de_alguna_derivacion) :-
     findall(Sintoma,
             (   sintoma(Sintoma, _),
@@ -65,6 +76,7 @@ test(todo_sintoma_forma_parte_de_alguna_derivacion) :-
             Sin_uso),
     Sin_uso == [].
 
+% Prueba: el orden de los sintomas no cambia el resultado.
 test(el_orden_de_los_sintomas_no_cambia_el_resultado,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Diagnostico-Sintomas,
@@ -78,6 +90,7 @@ test(el_orden_de_los_sintomas_no_cambia_el_resultado,
             Distintos),
     Distintos == [].
 
+% Prueba: el modo interactivo coincide con el normal para cada derivacion.
 test(el_modo_interactivo_coincide_con_el_normal_para_cada_derivacion,
      [setup(reiniciar_sesion), cleanup(reiniciar_sesion)]) :-
     findall(Diagnostico-Sintomas,
@@ -90,6 +103,7 @@ test(el_modo_interactivo_coincide_con_el_normal_para_cada_derivacion,
             Distintos),
     Distintos == [].
 
+% Prueba: la base de conocimientos conserva su tamano.
 test(la_base_de_conocimientos_conserva_su_tamano) :-
     aggregate_all(count, sintoma(_, _), Sintomas),
     aggregate_all(count, diagnostico(_, _, _), Diagnosticos),
@@ -108,6 +122,7 @@ test(la_base_de_conocimientos_conserva_su_tamano) :-
     Componentes == 6,
     Cantidad_intermedias == 5.
 
+% Prueba: listar reglas imprime una linea por regla.
 test(listar_reglas_imprime_una_linea_por_regla) :-
     with_output_to(string(Salida), listar_reglas),
     split_string(Salida, "\n", "", Partes),
