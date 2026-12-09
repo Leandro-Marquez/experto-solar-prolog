@@ -58,23 +58,32 @@ respuestas_actuales(Respuestas) :-
             Respuestas).
 
 confirmar_sintoma(Sintoma) :-
+    confirmar_sintoma(Sintoma, []).
+
+confirmar_sintoma(Sintoma, Contexto) :-
     (   respuesta_de(Sintoma, Respuesta)
     ->  true
-    ;   preguntar(Sintoma, Respuesta),
+    ;   preguntar(Sintoma, Contexto, Respuesta),
         registrar_respuesta(Sintoma, Respuesta)
     ),
     Respuesta == si.
 
 preguntar(Sintoma, Respuesta) :-
+    preguntar(Sintoma, [], Respuesta).
+
+preguntar(Sintoma, Contexto, Respuesta) :-
     sintoma(Sintoma, Descripcion),
-    format("~n~w~nSe cumple? (si/no/no se): ", [Descripcion]),
+    format("~n~w~nSe cumple? (si/no/no se/por que): ", [Descripcion]),
     flush_output,
     current_input(Entrada),
     read_line_to_string(Entrada, Linea),
     interpretar_respuesta(Linea, Interpretada),
     (   Interpretada == invalida
-    ->  format("Responda si, no o no se.~n"),
-        preguntar(Sintoma, Respuesta)
+    ->  format("Responda si, no, no se o por que.~n"),
+        preguntar(Sintoma, Contexto, Respuesta)
+    ;   Interpretada == por_que
+    ->  explicar_por_que(Sintoma, Contexto),
+        preguntar(Sintoma, Contexto, Respuesta)
     ;   Respuesta = Interpretada
     ).
 
@@ -97,3 +106,6 @@ respuesta_valida('no se', no_se).
 respuesta_valida('no s\u00e9', no_se).
 respuesta_valida(ns, no_se).
 respuesta_valida('?', no_se).
+respuesta_valida('por que', por_que).
+respuesta_valida('por qu\u00e9', por_que).
+respuesta_valida(porque, por_que).

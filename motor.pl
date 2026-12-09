@@ -17,18 +17,22 @@ demostrar_todas([Condicion|Resto], [Prueba|Pruebas]) :-
     demostrar(Condicion, Prueba),
     demostrar_todas(Resto, Pruebas).
 
-demostrar_preguntando(Objetivo, hecho(Objetivo)) :-
+demostrar_preguntando(Objetivo, Prueba) :-
+    demostrar_preguntando(Objetivo, Prueba, []).
+
+demostrar_preguntando(Objetivo, hecho(Objetivo), Contexto) :-
     sintoma(Objetivo, _),
     !,
-    confirmar_sintoma(Objetivo).
-demostrar_preguntando(Objetivo, regla(Id, Objetivo, Pruebas)) :-
+    confirmar_sintoma(Objetivo, Contexto).
+demostrar_preguntando(Objetivo, regla(Id, Objetivo, Pruebas), Contexto) :-
     regla(Id, Objetivo, Condiciones),
-    demostrar_todas_preguntando(Condiciones, Pruebas).
+    demostrar_todas_preguntando(Condiciones, Pruebas,
+                                [regla(Id, Objetivo, Condiciones)|Contexto]).
 
-demostrar_todas_preguntando([], []).
-demostrar_todas_preguntando([Condicion|Resto], [Prueba|Pruebas]) :-
-    demostrar_preguntando(Condicion, Prueba),
-    demostrar_todas_preguntando(Resto, Pruebas).
+demostrar_todas_preguntando([], [], _).
+demostrar_todas_preguntando([Condicion|Resto], [Prueba|Pruebas], Contexto) :-
+    demostrar_preguntando(Condicion, Prueba, Contexto),
+    demostrar_todas_preguntando(Resto, Pruebas, Contexto).
 
 diagnosticar(Sintomas, Diagnosticos) :-
     diagnosticar_con_pruebas(Sintomas, Resultados),

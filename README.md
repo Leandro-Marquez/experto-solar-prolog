@@ -23,7 +23,7 @@ A partir de los sintomas observados, el sistema deduce las causas probables medi
 | Validacion de los sintomas recibidos | Hecho |
 | Representacion explicita de los componentes de la instalacion | Pendiente |
 | Explicacion "como": el arbol de prueba en texto | Hecho |
-| Explicacion "por que" durante las preguntas | Pendiente |
+| Explicacion "por que" durante las preguntas | Hecho |
 | Menu interactivo y casos de ejemplo completos | Pendiente |
 | Comentarios en todo el codigo | Pendiente (ultimo paso) |
 
@@ -91,13 +91,21 @@ Preguntando al usuario solo lo que falta (la lista recibe los sintomas ya conoci
 ?- diagnosticar_preguntando([bateria_baja], Resultados).
 
 No hay suministro de la red electrica
-Se cumple? (si/no/no se): si
+Se cumple? (si/no/no se/por que): si
 
 Hay radiacion solar suficiente
-Se cumple? (si/no/no se): ...
+Se cumple? (si/no/no se/por que): ...
 ```
 
-Respuestas aceptadas: `si`, `s`, `no`, `n`, `no se`, `ns` y `?`. Un sintoma ya respondido no se vuelve a preguntar, y si una condicion de una regla se responde `no`, no se preguntan las demas condiciones de esa regla.
+Respuestas aceptadas: `si`, `s`, `no`, `n`, `no se`, `ns` y `?`. Con `por que` (o `porque`) el sistema explica para que regla pregunta eso, sin contar como respuesta, y vuelve a preguntar. Ejemplo, al preguntar por `sin_red` con `bateria_baja` ya conocido:
+
+```
+Se pregunta esto porque se intenta comprobar riesgo_corte_por_bateria_baja con la regla bateria_01:
+  - El voltaje de la bateria esta por debajo del minimo recomendado: ya se cumple
+  - No hay suministro de la red electrica: se esta preguntando ahora
+```
+
+En una cadena de reglas, la explicacion sube nivel a nivel hasta el diagnostico que se intenta comprobar. Un sintoma ya respondido no se vuelve a preguntar, y si una condicion de una regla se responde `no`, no se preguntan las demas condiciones de esa regla.
 
 ## Base de conocimientos
 
