@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   BatteryCharging,
+  Cpu,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -14,11 +15,12 @@ import {
   Sun,
   Zap,
 } from 'lucide-react'
-import { getSymptoms, runDiagnosis } from '../services/api'
+import { getComponents, getSymptoms, runDiagnosis } from '../services/api'
 import type {
   DiagnosisHistoryEntry,
   DiagnosisResult,
   ProofNode,
+  SolarComponent,
   Symptom,
 } from '../types'
 
@@ -63,6 +65,8 @@ export default function Diagnosis({
   onDiagnosisCompleted,
 }: DiagnosisProps) {
   const [symptoms, setSymptoms] = useState<Symptom[]>([])
+  const [components, setComponents] = useState<SolarComponent[]>([])
+  const [affectedComponents, setAffectedComponents] = useState<string[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<DiagnosisResult[] | null>(null)
@@ -72,6 +76,12 @@ export default function Diagnosis({
 
   useEffect(() => {
     let active = true
+
+    getComponents()
+      .then(data => {
+        if (active) setComponents(data)
+      })
+      .catch(() => {})
 
     getSymptoms()
       .then(data => {
@@ -117,16 +127,19 @@ export default function Diagnosis({
         : [...current, id],
     )
     setResults(null)
+    setAffectedComponents([])
   }
 
   const submit = async () => {
     setLoadingDiagnosis(true)
     setError('')
     setResults(null)
+    setAffectedComponents([])
 
     try {
       const data = await runDiagnosis(selected)
-      setResults(data)
+      setResults(data.resultados)
+      setAffectedComponents(data.componentes_afectados || [])
 
       const entry: DiagnosisHistoryEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -138,7 +151,7 @@ export default function Diagnosis({
               descripcion: id.replaceAll('_', ' '),
             },
         ),
-        results: data,
+        results: data.resultados,
       }
 
       if (!onDiagnosisCompleted(entry)) {
@@ -282,6 +295,7 @@ export default function Diagnosis({
               onClick={() => {
                 setSelected([])
                 setResults(null)
+                setAffectedComponents([])
               }}
               disabled={selected.length === 0}
             >
@@ -360,6 +374,33 @@ export default function Diagnosis({
               <div className="results-summary">
                 {results.length} diagnóstico(s) encontrado(s)
               </div>
+
+              {affectedComponents.length > 0 && (
+                <div className="affected-components">
+                  <div className="affected-components-heading">
+                    <span className="affected-components-icon">
+                      <Cpu size={17} />
+                    </span>
+                    <div>
+                      <strong>Componentes afectados</strong>
+                      <small>
+                        {affectedComponents.length} componente(s) relacionados con los resultados
+                      </small>
+                    </div>
+                  </div>
+                  <div className="affected-components-list">
+                    {affectedComponents.map(id => {
+                      const component = components.find(item => item.id === id)
+                      return (
+                        <span className="affected-component-chip" key={id}>
+                          <Zap size={13} />
+                          {component?.nombre || id.replaceAll('_', ' ')}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
 
               {results.map(result => (
                 <details

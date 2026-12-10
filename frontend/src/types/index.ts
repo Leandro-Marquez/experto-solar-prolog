@@ -36,6 +36,11 @@ export interface ProofNode {
   condiciones?: ProofNode[]
 }
 
+export interface DiagnosisResponse {
+  resultados: DiagnosisResult[]
+  componentes_afectados: string[]
+}
+
 export interface DiagnosisResult {
   id: string
   gravedad: 'critico' | 'advertencia' | 'informativo' | string

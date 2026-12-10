@@ -1,4 +1,4 @@
-import type { ApiHealth, DiagnosisResult, SolarComponent, Symptom } from '../types'
+import type { ApiHealth, DiagnosisResponse, SolarComponent, Symptom } from '../types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -32,10 +32,9 @@ export async function getComponents() {
   return data.componentes
 }
 
-export async function runDiagnosis(symptoms: string[]) {
-  const data = await request<{ resultados: DiagnosisResult[] }>('/api/diagnostico', {
+export function runDiagnosis(symptoms: string[]) {
+  return request<DiagnosisResponse>('/api/diagnostico', {
     method: 'POST',
     body: JSON.stringify({ sintomas: symptoms }),
   })
-  return data.resultados
 }
