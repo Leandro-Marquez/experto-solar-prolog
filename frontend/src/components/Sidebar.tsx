@@ -4,6 +4,7 @@ import {
   Sun,
   History,
   Zap,
+  Network,
 } from 'lucide-react'
 import type { Page } from '../types'
 
@@ -16,6 +17,7 @@ interface SidebarProps {
 const items: { id: Page; label: string; icon: typeof SearchCheck }[] = [
   { id: 'diagnosis', label: 'Diagnóstico', icon: SearchCheck },
   { id: 'history', label: 'Historial', icon: History },
+  { id: 'components', label: 'Instalación solar', icon: Network },
 ]
 
 const statusText = {

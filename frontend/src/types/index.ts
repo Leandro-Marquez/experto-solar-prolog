@@ -1,5 +1,5 @@
 
-export type Page = 'diagnosis' | 'history'
+export type Page = 'diagnosis' | 'history' | 'components'
 
 
 export interface ApiHealth {

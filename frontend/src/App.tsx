@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import Diagnosis from './pages/Diagnosis'
 import History from './pages/History'
+import Components from './pages/Components'
 import {
   clearDiagnosisHistory,
   deleteDiagnosisHistoryEntry,
@@ -22,6 +23,10 @@ const pageInfo: Record<Page, { title: string; subtitle: string }> = {
   history: {
     title: 'Historial',
     subtitle: 'Consulta los diagnósticos que has ejecutado.',
+  },
+  components: {
+    title: 'Instalación solar',
+    subtitle: 'Explora los componentes y sus relaciones dentro del sistema.',
   },
 }
 
@@ -103,12 +108,14 @@ export default function App() {
                 apiStatus={apiStatus}
                 onDiagnosisCompleted={handleDiagnosisCompleted}
               />
-            ) : (
+            ) : activePage === 'history' ? (
               <History
                 entries={history}
                 onDelete={handleDeleteHistoryEntry}
                 onClear={handleClearHistory}
               />
+            ) : (
+              <Components apiStatus={apiStatus} />
             )}
           </div>
         </div>
