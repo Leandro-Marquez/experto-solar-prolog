@@ -402,11 +402,16 @@ export default function Diagnosis({
                 </div>
               )}
 
-              {results.map(result => (
-                <details
-                  className={`diagnosis-result ${result.gravedad}`}
-                  key={result.id}
-                >
+              {results.map(result => {
+                const relatedComponents = components.filter(component =>
+                  component.diagnosticos.some(diagnosis => diagnosis.id === result.id),
+                )
+
+                return (
+                  <details
+                    className={`diagnosis-result ${result.gravedad}`}
+                    key={result.id}
+                  >
                   <summary>
                     <span className="severity-icon">
                       {result.gravedad === 'critico' ? (
@@ -427,6 +432,23 @@ export default function Diagnosis({
                   </summary>
 
                   <div className="result-body">
+                    {relatedComponents.length > 0 && (
+                      <div className="result-related-components">
+                        <div className="result-related-heading">
+                          <Cpu size={15} />
+                          <strong>Componentes relacionados</strong>
+                        </div>
+                        <div className="result-related-list">
+                          {relatedComponents.map(component => (
+                            <span className="result-related-chip" key={component.id}>
+                              <Zap size={12} />
+                              {component.nombre}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="recommendation">
                       <strong>Recomendación</strong>
                       <p>{result.recomendacion}</p>
@@ -435,8 +457,9 @@ export default function Diagnosis({
                     <div className="proof-heading">ÁRBOL DE PRUEBA</div>
                     <ProofTree node={result.prueba} />
                   </div>
-                </details>
-              ))}
+                  </details>
+                )
+              })}
             </div>
           )}
         </article>
