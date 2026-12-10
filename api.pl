@@ -74,7 +74,12 @@ api_diagnostico(Request) :-
             maplist(json_a_atomo, SintomasJson, Sintomas),
             diagnosticar_con_pruebas(Sintomas, Resultados),
             maplist(resultado_a_json, Resultados, ResultadosJson),
-            reply_json_dict(_{resultados: ResultadosJson})
+            componentes_afectados(Resultados, Componentes),
+            maplist(atom_string, Componentes, ComponentesJson),
+            reply_json_dict(_{
+                resultados: ResultadosJson,
+                componentes_afectados: ComponentesJson
+            })
         ),
         Error,
         responder_error(Error)
