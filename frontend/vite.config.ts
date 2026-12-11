@@ -1,3 +1,5 @@
+// Configuracion de Vite: React, apertura del navegador y proxy de /api al servidor Prolog.
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 

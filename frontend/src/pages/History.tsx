@@ -1,3 +1,5 @@
+// Historial local de diagnosticos, con sus sintomas, resultados y explicaciones.
+
 
 import { useState } from 'react'
 import {
@@ -18,6 +20,7 @@ const severityLabels: Record<string, string> = {
   informativo: 'Informativo',
 }
 
+// Convierte la fecha ISO del registro a una fecha y hora legibles en espanol.
 function formatDate(value: string) {
   const date = new Date(value)
 
@@ -29,6 +32,7 @@ function formatDate(value: string) {
   }).format(date)
 }
 
+// ProofTree: reconstruye visualmente el razonamiento almacenado con cada diagnostico.
 function ProofTree({ node, depth = 0 }: { node: ProofNode; depth?: number }) {
   if (node.tipo === 'hecho') {
     return (
@@ -62,6 +66,7 @@ function ProofTree({ node, depth = 0 }: { node: ProofNode; depth?: number }) {
   )
 }
 
+// History: muestra, expande y permite eliminar registros del historial local.
 export default function History({
   entries,
   onDelete,

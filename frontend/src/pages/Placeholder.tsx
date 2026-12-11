@@ -1,3 +1,5 @@
+// Vista auxiliar para secciones que aun no forman parte de las funciones principales.
+
 import { ArrowLeft, Construction } from 'lucide-react'
 
 interface PlaceholderProps {
@@ -6,6 +8,7 @@ interface PlaceholderProps {
   onBack: () => void
 }
 
+// Placeholder: presenta una seccion informativa y permite regresar a la vista anterior.
 export default function Placeholder({ title, description, onBack }: PlaceholderProps) {
   return (
     <section className="placeholder-page">

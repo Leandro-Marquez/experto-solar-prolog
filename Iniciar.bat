@@ -1,3 +1,5 @@
+@rem Compila el frontend, comprueba o inicia el servidor Prolog y abre la aplicacion.
+
 
 @echo off
 setlocal

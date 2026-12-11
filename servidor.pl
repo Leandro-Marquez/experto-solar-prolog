@@ -1,3 +1,6 @@
+% Servidor de produccion: carga el motor y la API, sirve frontend/dist y escucha
+% las solicitudes HTTP en el puerto 8080. El frontend debe compilarse antes de iniciarlo.
+
 
 :- use_module(library(http/thread_httpd)).
 :- use_module(library(http/http_dispatch)).

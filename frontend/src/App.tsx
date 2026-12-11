@@ -1,3 +1,5 @@
+// Componente raiz: coordina la navegacion, el estado de conexion con Prolog y el historial.
+
 
 import { useEffect, useState } from 'react'
 import { Sun } from 'lucide-react'
@@ -16,6 +18,7 @@ import {
 import { getHealth } from './services/api'
 import type { DiagnosisHistoryEntry, Page } from './types'
 
+// Metadatos de encabezado para cada seccion de la aplicacion.
 const pageInfo: Record<Page, { title: string; subtitle: string }> = {
   diagnosis: {
     title: 'Diagnóstico',
@@ -35,12 +38,14 @@ const pageInfo: Record<Page, { title: string; subtitle: string }> = {
   },
 }
 
+// App: mantiene la navegacion, la conexion con la API y las operaciones del historial.
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('diagnosis')
   const [apiStatus, setApiStatus] = useState<'checking' | 'connected' | 'disconnected'>('checking')
   const [history, setHistory] = useState<DiagnosisHistoryEntry[]>(() => getDiagnosisHistory())
   const current = pageInfo[activePage]
 
+  // Actualiza el estado de la aplicacion cuando una vista termina un diagnostico.
   const handleDiagnosisCompleted = (entry: DiagnosisHistoryEntry) => {
     try {
       setHistory(saveDiagnosisHistoryEntry(entry))
@@ -50,6 +55,7 @@ export default function App() {
     }
   }
 
+  // Elimina un registro y mantiene sincronizada la vista del historial.
   const handleDeleteHistoryEntry = (id: string) => {
     try {
       setHistory(deleteDiagnosisHistoryEntry(id))
@@ -58,6 +64,7 @@ export default function App() {
     }
   }
 
+  // Vacía el historial local y actualiza inmediatamente la interfaz.
   const handleClearHistory = () => {
     try {
       clearDiagnosisHistory()
@@ -67,6 +74,7 @@ export default function App() {
     }
   }
 
+  // Comprueba periodicamente la disponibilidad de la API mientras la aplicacion esta abierta.
   useEffect(() => {
     let active = true
 

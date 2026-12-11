@@ -1,3 +1,5 @@
+// Navegacion principal y estado visual de la conexion con el servidor Prolog.
+
 
 import {
   SearchCheck,
@@ -15,6 +17,7 @@ interface SidebarProps {
   apiStatus: 'checking' | 'connected' | 'disconnected'
 }
 
+// Elementos disponibles en la navegacion lateral.
 const items: { id: Page; label: string; icon: typeof SearchCheck }[] = [
   { id: 'diagnosis', label: 'Diagnóstico', icon: SearchCheck },
   { id: 'history', label: 'Historial', icon: History },

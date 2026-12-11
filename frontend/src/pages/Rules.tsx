@@ -1,3 +1,5 @@
+// Explorador de reglas de la base de conocimientos, con busqueda y filtros.
+
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, GitBranch, RefreshCw, Search, X } from 'lucide-react'
 import { getRules } from '../services/api'
@@ -13,6 +15,7 @@ const conditionLabels: Record<string, string> = {
   inferencia: 'Inferencia',
 }
 
+// Rules: carga las reglas, aplica busqueda y filtra por tipo de conclusion.
 export default function Rules({ apiStatus }: RulesProps) {
   const [rules, setRules] = useState<KnowledgeRule[]>([])
   const [loading, setLoading] = useState(true)
@@ -21,6 +24,7 @@ export default function Rules({ apiStatus }: RulesProps) {
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<'todos' | 'diagnostico' | 'inferencia'>('todos')
 
+  // Calcula las reglas visibles segun el texto de busqueda y el filtro seleccionado.
   const filteredRules = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
     return rules.filter(rule => {
@@ -30,6 +34,7 @@ export default function Rules({ apiStatus }: RulesProps) {
     })
   }, [rules, search, typeFilter])
 
+  // Recupera la base de reglas y restablece la seleccion expandida si ya no existe.
   const loadRules = async () => {
     setLoading(true)
     setError('')

@@ -1,3 +1,5 @@
+// Encabezado comun de las paginas, con el titulo y la descripcion de la seccion activa.
+
 
 interface TopbarProps {
   title: string

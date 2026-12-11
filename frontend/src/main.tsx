@@ -1,3 +1,5 @@
+// Punto de entrada de React: monta la aplicacion dentro del elemento root del HTML.
+
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'

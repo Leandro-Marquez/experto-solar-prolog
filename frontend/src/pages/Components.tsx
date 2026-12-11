@@ -1,3 +1,5 @@
+// Vista de la instalacion solar: componentes, sintomas, diagnosticos y conexiones.
+
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, BatteryFull, Cable, CheckCircle2, ChevronDown, Cpu, Gauge, Network, PanelsTopLeft, Plug, RefreshCw, Sun, Zap } from 'lucide-react'
 import { getComponents } from '../services/api'
@@ -16,6 +18,7 @@ const componentIcons: Record<string, typeof Sun> = {
   configuracion: Gauge,
 }
 
+// Components: carga la arquitectura solar y permite inspeccionar cada componente.
 export default function Components({ apiStatus }: ComponentsProps) {
   const [components, setComponents] = useState<SolarComponent[]>([])
   const [loading, setLoading] = useState(true)
@@ -27,6 +30,7 @@ export default function Components({ apiStatus }: ComponentsProps) {
     [components],
   )
 
+  // Solicita de nuevo los componentes y actualiza los estados de carga y error.
   const loadComponents = async () => {
     setLoading(true)
     setError('')

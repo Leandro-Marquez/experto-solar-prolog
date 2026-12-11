@@ -1,3 +1,5 @@
+// Flujo de diagnostico manual y entrevista guiada, con resultados y arbol de prueba.
+
 
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -32,6 +34,7 @@ interface DiagnosisProps {
   onDiagnosisCompleted: (entry: DiagnosisHistoryEntry) => boolean
 }
 
+// ProofTree: representa recursivamente hechos confirmados y reglas del arbol de prueba.
 function ProofTree({ node, depth = 0 }: { node: ProofNode; depth?: number }) {
   if (node.tipo === 'hecho') {
     return (
@@ -63,6 +66,7 @@ const severityLabels: Record<string, string> = {
   informativo: 'Informativo',
 }
 
+// Diagnosis: coordina la seleccion manual, la entrevista guiada y la presentacion de resultados.
 export default function Diagnosis({
   apiStatus,
   onDiagnosisCompleted,
@@ -82,6 +86,7 @@ export default function Diagnosis({
   const [whyLoading, setWhyLoading] = useState(false)
   const [error, setError] = useState('')
 
+  // Guarda los resultados recibidos y crea la entrada correspondiente para el historial.
   const saveDiagnosis = (data: DiagnosisResponse) => {
     setResults(data.resultados)
     setAffectedComponents(data.componentes_afectados || [])
