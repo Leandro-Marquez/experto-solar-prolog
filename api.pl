@@ -46,10 +46,15 @@ api_reglas(_Request) :-
 regla_a_json(Id, Conclusion, Condiciones, _{
     id: IdTexto,
     conclusion: ConclusionTexto,
+    tipo_conclusion: TipoConclusion,
     condiciones: CondicionesJson
 }) :-
     atom_string(Id, IdTexto),
     atom_string(Conclusion, ConclusionTexto),
+    (   diagnostico(Conclusion, _, _)
+    ->  TipoConclusion = "diagnostico"
+    ;   TipoConclusion = "inferencia"
+    ),
     maplist(condicion_a_json, Condiciones, CondicionesJson).
 
 condicion_a_json(Condicion, _{

@@ -64,5 +64,6 @@ export interface KnowledgeRuleCondition {
 export interface KnowledgeRule {
   id: string
   conclusion: string
+  tipo_conclusion: 'diagnostico' | 'inferencia'
   condiciones: KnowledgeRuleCondition[]
 }
