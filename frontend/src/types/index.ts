@@ -1,5 +1,5 @@
 
-export type Page = 'diagnosis' | 'history' | 'components'
+export type Page = 'diagnosis' | 'history' | 'components' | 'rules'
 
 
 export interface ApiHealth {
@@ -53,4 +53,16 @@ export interface DiagnosisHistoryEntry {
   createdAt: string
   symptoms: Symptom[]
   results: DiagnosisResult[]
+}
+
+export interface KnowledgeRuleCondition {
+  id: string
+  descripcion: string
+  tipo: 'sintoma' | 'diagnostico' | 'inferencia' | string
+}
+
+export interface KnowledgeRule {
+  id: string
+  conclusion: string
+  condiciones: KnowledgeRuleCondition[]
 }

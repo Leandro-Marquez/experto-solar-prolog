@@ -1482,3 +1482,44 @@ body::-webkit-scrollbar-thumb:hover {
   background: rgba(145, 224, 173, .06);
   font-size: 9px;
 }
+
+.rules-page { display: grid; gap: 15px; }
+.rules-overview { display: flex; align-items: center; gap: 16px; min-height: 135px; padding: 22px; }
+.rules-overview-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 11px; color: #a5e5b7; background: rgba(139,214,168,.11); }
+.rules-overview-copy { flex: 1; min-width: 0; }
+.rules-overview-copy h2 { margin: 6px 0; font: 700 17px Manrope, sans-serif; }
+.rules-overview-copy p { max-width: 650px; margin: 0; color: #8796aa; font-size: 11px; line-height: 1.7; }
+.rules-total { display: grid; justify-items: center; gap: 3px; min-width: 76px; padding: 10px; border-left: 1px solid var(--line); }
+.rules-total strong { color: #a5e5b7; font: 700 24px Manrope, sans-serif; }
+.rules-total span { color: #8292a8; font-size: 9px; }
+.rules-notice { display: flex; align-items: center; gap: 8px; padding: 11px 13px; color: #e5bd7b; border: 1px solid rgba(229,189,123,.18); border-radius: 8px; background: rgba(229,189,123,.06); font-size: 10px; }
+.rules-list { display: grid; gap: 9px; }
+.rule-card { min-height: 0; padding: 0; overflow: hidden; }
+.rule-card-toggle { display: flex; align-items: center; gap: 13px; width: 100%; padding: 15px 17px; border: 0; color: var(--text); background: transparent; text-align: left; }
+.rule-card-toggle:hover { background: rgba(255,255,255,.025); }
+.rule-index { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid rgba(139,214,168,.17); border-radius: 8px; color: #a5e5b7; background: rgba(139,214,168,.07); font: 700 11px Manrope, sans-serif; }
+.rule-card-heading { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.rule-card-heading small { color: #8292a8; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; }
+.rule-card-heading strong { color: #e8edf5; font-size: 12px; text-transform: capitalize; }
+.rule-card-heading span { color: #7889a0; font-size: 9px; }
+.rule-chevron { color: #8292a8; transition: transform .2s; }
+.rule-card.expanded .rule-chevron { transform: rotate(180deg); }
+.rule-details { display: grid; gap: 12px; padding: 0 18px 17px 64px; }
+.rule-flow-heading { display: flex; align-items: center; gap: 7px; color: #a5e5b7; font-size: 10px; }
+.rule-condition-list { display: grid; gap: 7px; }
+.rule-condition { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,255,255,.018); color: #c1ccda; font-size: 10px; }
+.rule-condition-type { flex: 0 0 auto; padding: 4px 6px; border-radius: 5px; color: #9fc9e7; background: rgba(93,167,216,.1); font-size: 8px; text-transform: uppercase; }
+.rule-condition-type.diagnostico { color: #e5bd7b; background: rgba(229,189,123,.1); }
+.rule-condition-type.inferencia { color: #b9a5e8; background: rgba(158,130,220,.1); }
+.rule-conclusion { display: flex; align-items: center; gap: 9px; padding: 11px; border: 1px solid rgba(139,214,168,.17); border-radius: 8px; color: #a5e5b7; background: rgba(139,214,168,.06); }
+.rule-conclusion div { display: grid; gap: 4px; }
+.rule-conclusion small { color: #8292a8; font-size: 8px; letter-spacing: 1px; }
+.rule-conclusion strong { color: #dcebe0; font-size: 10px; text-transform: capitalize; }
+.rule-data-note { display: flex; align-items: center; gap: 6px; color: #7f9e89; font-size: 9px; }
+.rules-muted { margin: 0; color: #8292a8; font-size: 10px; }
+.rules-state { min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #9aabbf; font-size: 11px; }
+.rules-error { color: #e0a2a2; }
+.rules-error strong { color: #f0d5d5; font-size: 13px; }
+.rules-error span { max-width: 460px; color: #9aabbf; text-align: center; }
+.rules-retry { padding: 8px 12px; border: 1px solid rgba(165,229,183,.2); border-radius: 7px; color: #a5e5b7; background: rgba(139,214,168,.08); font-size: 10px; }
+@media (max-width: 700px) { .rules-overview { align-items: flex-start; flex-wrap: wrap; } .rules-total { margin-left: auto; } .rule-details { padding-left: 17px; } .rule-condition { align-items: flex-start; flex-direction: column; } }

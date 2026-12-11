@@ -1,4 +1,4 @@
-import type { ApiHealth, DiagnosisResponse, SolarComponent, Symptom } from '../types'
+import type { ApiHealth, DiagnosisResponse, KnowledgeRule, SolarComponent, Symptom } from '../types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -37,4 +37,9 @@ export function runDiagnosis(symptoms: string[]) {
     method: 'POST',
     body: JSON.stringify({ sintomas: symptoms }),
   })
+}
+
+export async function getRules() {
+  const data = await request<{ reglas: KnowledgeRule[] }>('/api/reglas')
+  return data.reglas
 }

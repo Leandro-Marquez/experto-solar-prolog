@@ -5,6 +5,7 @@ import {
   History,
   Zap,
   Network,
+  BookOpen,
 } from 'lucide-react'
 import type { Page } from '../types'
 
@@ -18,6 +19,7 @@ const items: { id: Page; label: string; icon: typeof SearchCheck }[] = [
   { id: 'diagnosis', label: 'Diagnóstico', icon: SearchCheck },
   { id: 'history', label: 'Historial', icon: History },
   { id: 'components', label: 'Instalación solar', icon: Network },
+  { id: 'rules', label: 'Reglas de conocimiento', icon: BookOpen },
 ]
 
 const statusText = {

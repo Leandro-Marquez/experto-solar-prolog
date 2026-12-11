@@ -6,6 +6,7 @@ import Topbar from './components/Topbar'
 import Diagnosis from './pages/Diagnosis'
 import History from './pages/History'
 import Components from './pages/Components'
+import Rules from './pages/Rules'
 import {
   clearDiagnosisHistory,
   deleteDiagnosisHistoryEntry,
@@ -27,6 +28,10 @@ const pageInfo: Record<Page, { title: string; subtitle: string }> = {
   components: {
     title: 'Instalación solar',
     subtitle: 'Explora los componentes y sus relaciones dentro del sistema.',
+  },
+  rules: {
+    title: 'Reglas de conocimiento',
+    subtitle: 'Consulta las condiciones y conclusiones utilizadas por el motor Prolog.',
   },
 }
 
@@ -114,8 +119,10 @@ export default function App() {
                 onDelete={handleDeleteHistoryEntry}
                 onClear={handleClearHistory}
               />
-            ) : (
+            ) : activePage === 'components' ? (
               <Components apiStatus={apiStatus} />
+            ) : (
+              <Rules apiStatus={apiStatus} />
             )}
           </div>
         </div>
