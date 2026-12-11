@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, GitBranch, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, GitBranch, RefreshCw, Search, X } from 'lucide-react'
 import { getRules } from '../services/api'
 import type { KnowledgeRule } from '../types'
 
@@ -18,6 +18,17 @@ export default function Rules({ apiStatus }: RulesProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState<'todos' | 'sintoma' | 'diagnostico' | 'inferencia'>('todos')
+
+  const filteredRules = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase()
+    return rules.filter(rule => {
+      const matchesType = typeFilter === 'todos' || rule.condiciones.some(condition => condition.tipo === typeFilter)
+      const searchable = [rule.id, rule.conclusion, ...rule.condiciones.flatMap(condition => [condition.id, condition.descripcion, condition.tipo])].join(' ').toLocaleLowerCase()
+      return matchesType && (!query || searchable.includes(query))
+    })
+  }, [rules, search, typeFilter])
 
   const loadRules = async () => {
     setLoading(true)
@@ -53,8 +64,23 @@ export default function Rules({ apiStatus }: RulesProps) {
 
       {apiStatus !== 'connected' && <div className="rules-notice"><AlertTriangle size={16} /> La conexión con el motor no está disponible en este momento.</div>}
 
+      <div className="rules-toolbar content-card">
+        <label className="rules-search">
+          <Search size={17} />
+          <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar por regla, conclusión o condición..." aria-label="Buscar reglas" />
+          {search && <button type="button" onClick={() => setSearch('')} aria-label="Limpiar búsqueda"><X size={15} /></button>}
+        </label>
+        <select className="rules-filter" value={typeFilter} onChange={event => setTypeFilter(event.target.value as typeof typeFilter)} aria-label="Filtrar por tipo de condición">
+          <option value="todos">Todos los tipos</option>
+          <option value="sintoma">Con síntomas</option>
+          <option value="diagnostico">Con diagnósticos</option>
+          <option value="inferencia">Con inferencias</option>
+        </select>
+        <span className="rules-match-count">{filteredRules.length} de {rules.length} reglas</span>
+      </div>
+
       <div className="rules-list">
-        {rules.map((rule, index) => {
+        {filteredRules.length ? filteredRules.map((rule, index) => {
           const expanded = expandedId === rule.id
           return (
             <article className={`rule-card content-card ${expanded ? 'expanded' : ''}`} key={rule.id}>
@@ -71,7 +97,7 @@ export default function Rules({ apiStatus }: RulesProps) {
               </div>}
             </article>
           )
-        })}
+        }) : <div className="rules-empty content-card"><Search size={22} /><strong>No se encontraron reglas</strong><span>Prueba con otro término o cambia el filtro seleccionado.</span><button type="button" onClick={() => { setSearch(''); setTypeFilter('todos') }}>Limpiar filtros</button></div>}
       </div>
     </section>
   )
