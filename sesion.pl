@@ -5,6 +5,8 @@
 % Asi ningun sintoma se pregunta dos veces.
 :- dynamic descartado/1.
 :- dynamic desconocido/1.
+:- dynamic entrevista_api_activa/0.
+:- dynamic pregunta_api_actual/2.
 
 % registrar_hecho(+Sintoma): confirma un sintoma. Falla si el sintoma no existe.
 registrar_hecho(Sintoma) :-
@@ -60,7 +62,9 @@ retirar_hecho(Sintoma) :-
 reiniciar_sesion :-
     retractall(hecho(_)),
     retractall(descartado(_)),
-    retractall(desconocido(_)).
+    retractall(desconocido(_)),
+    retractall(entrevista_api_activa),
+    retractall(pregunta_api_actual(_, _)).
 
 % hechos_actuales(-Hechos): sintomas confirmados, en el orden en que se registraron.
 hechos_actuales(Hechos) :-
@@ -85,6 +89,8 @@ confirmar_sintoma(Sintoma) :-
 confirmar_sintoma(Sintoma, Contexto) :-
     (   respuesta_de(Sintoma, Respuesta)
     ->  true
+    ;   entrevista_api_activa
+    ->  throw(error(pregunta_pendiente(Sintoma, Contexto), _))
     ;   preguntar(Sintoma, Contexto, Respuesta),
         registrar_respuesta(Sintoma, Respuesta)
     ),

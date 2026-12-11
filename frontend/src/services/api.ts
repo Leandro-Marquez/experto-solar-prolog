@@ -1,4 +1,4 @@
-import type { ApiHealth, DiagnosisResponse, KnowledgeRule, SolarComponent, Symptom } from '../types'
+import type { ApiHealth, DiagnosisResponse, InterviewResponse, KnowledgeRule, SolarComponent, Symptom } from '../types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -42,4 +42,24 @@ export function runDiagnosis(symptoms: string[]) {
 export async function getRules() {
   const data = await request<{ reglas: KnowledgeRule[] }>('/api/reglas')
   return data.reglas
+}
+
+
+export function startInterview() {
+  return request<InterviewResponse>('/api/entrevista/iniciar', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })
+}
+
+export function answerInterview(answer: 'si' | 'no' | 'no_se') {
+  return request<InterviewResponse>('/api/entrevista/responder', {
+    method: 'POST',
+    body: JSON.stringify({ respuesta: answer }),
+  })
+}
+
+export async function explainInterviewQuestion() {
+  const data = await request<{ explicacion: string }>('/api/entrevista/por_que')
+  return data.explicacion
 }

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   LoaderCircle,
+  HelpCircle,
   Search,
   SearchCheck,
   ShieldAlert,
@@ -15,10 +16,12 @@ import {
   Sun,
   Zap,
 } from 'lucide-react'
-import { getComponents, getSymptoms, runDiagnosis } from '../services/api'
+import { answerInterview, explainInterviewQuestion, getComponents, getSymptoms, runDiagnosis, startInterview } from '../services/api'
 import type {
   DiagnosisHistoryEntry,
+  DiagnosisResponse,
   DiagnosisResult,
+  InterviewResponse,
   ProofNode,
   SolarComponent,
   Symptom,
@@ -72,7 +75,98 @@ export default function Diagnosis({
   const [results, setResults] = useState<DiagnosisResult[] | null>(null)
   const [loadingSymptoms, setLoadingSymptoms] = useState(true)
   const [loadingDiagnosis, setLoadingDiagnosis] = useState(false)
+  const [interviewActive, setInterviewActive] = useState(false)
+  const [interviewQuestion, setInterviewQuestion] = useState<{ id: string; descripcion: string } | null>(null)
+  const [interviewLoading, setInterviewLoading] = useState(false)
+  const [whyExplanation, setWhyExplanation] = useState('')
+  const [whyLoading, setWhyLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const saveDiagnosis = (data: DiagnosisResponse) => {
+    setResults(data.resultados)
+    setAffectedComponents(data.componentes_afectados || [])
+
+    const entry: DiagnosisHistoryEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      createdAt: new Date().toISOString(),
+      symptoms: (data.sintomas_confirmados || []).map(
+        id =>
+          symptoms.find(item => item.id === id) || {
+            id,
+            descripcion: id.replaceAll('_', ' '),
+          },
+      ),
+      results: data.resultados,
+    }
+
+    if (!onDiagnosisCompleted(entry)) {
+      setError(
+        'El diagnóstico se completó, pero no se pudo guardar en el historial del navegador.',
+      )
+    }
+  }
+
+  const handleInterviewStep = (data: InterviewResponse) => {
+    if (data.estado === 'pregunta' && data.pregunta) {
+      setInterviewQuestion(data.pregunta)
+      setWhyExplanation('')
+      return
+    }
+
+    setInterviewActive(false)
+    setInterviewQuestion(null)
+    saveDiagnosis({
+      resultados: data.resultados || [],
+      componentes_afectados: data.componentes_afectados || [],
+      sintomas_confirmados: data.sintomas_confirmados || [],
+    })
+  }
+
+  const beginInterview = async () => {
+    setInterviewLoading(true)
+    setError('')
+    setResults(null)
+    setAffectedComponents([])
+    setInterviewActive(true)
+    setSelected([])
+    setInterviewQuestion(null)
+    setWhyExplanation('')
+
+    try {
+      handleInterviewStep(await startInterview())
+    } catch (reason) {
+      setInterviewActive(false)
+      setError(reason instanceof Error ? reason.message : 'No se pudo iniciar la entrevista.')
+    } finally {
+      setInterviewLoading(false)
+    }
+  }
+
+  const respondToInterview = async (answer: 'si' | 'no' | 'no_se') => {
+    setInterviewLoading(true)
+    setError('')
+
+    try {
+      handleInterviewStep(await answerInterview(answer))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'No se pudo registrar la respuesta.')
+    } finally {
+      setInterviewLoading(false)
+    }
+  }
+
+  const requestWhyExplanation = async () => {
+    setWhyLoading(true)
+    setWhyExplanation('')
+
+    try {
+      setWhyExplanation(await explainInterviewQuestion())
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'No se pudo obtener la explicación.')
+    } finally {
+      setWhyLoading(false)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -121,6 +215,8 @@ export default function Diagnosis({
   }, [symptoms, query])
 
   const toggleSymptom = (id: string) => {
+    setInterviewActive(false)
+    setInterviewQuestion(null)
     setSelected(current =>
       current.includes(id)
         ? current.filter(item => item !== id)
@@ -133,32 +229,14 @@ export default function Diagnosis({
   const submit = async () => {
     setLoadingDiagnosis(true)
     setError('')
+    setInterviewActive(false)
+    setInterviewQuestion(null)
     setResults(null)
     setAffectedComponents([])
 
     try {
       const data = await runDiagnosis(selected)
-      setResults(data.resultados)
-      setAffectedComponents(data.componentes_afectados || [])
-
-      const entry: DiagnosisHistoryEntry = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-        createdAt: new Date().toISOString(),
-        symptoms: selected.map(
-          id =>
-            symptoms.find(item => item.id === id) || {
-              id,
-              descripcion: id.replaceAll('_', ' '),
-            },
-        ),
-        results: data.resultados,
-      }
-
-      if (!onDiagnosisCompleted(entry)) {
-        setError(
-          'El diagnóstico se completó, pero no se pudo guardar en el historial del navegador.',
-        )
-      }
+      saveDiagnosis(data)
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -294,6 +372,8 @@ export default function Diagnosis({
               className="text-button"
               onClick={() => {
                 setSelected([])
+                setInterviewActive(false)
+                setInterviewQuestion(null)
                 setResults(null)
                 setAffectedComponents([])
               }}
@@ -303,11 +383,21 @@ export default function Diagnosis({
             </button>
 
             <button
+              className="guided-button"
+              onClick={beginInterview}
+              disabled={apiStatus !== 'connected' || interviewLoading || loadingDiagnosis}
+            >
+              {interviewLoading ? <LoaderCircle size={15} className="spin" /> : <HelpCircle size={15} />}
+              Entrevista guiada
+            </button>
+
+            <button
               className="primary-button"
               onClick={submit}
               disabled={
                 apiStatus !== 'connected' ||
                 loadingDiagnosis ||
+                interviewLoading ||
                 loadingSymptoms
               }
             >
@@ -322,9 +412,25 @@ export default function Diagnosis({
           </div>
 
           <p className="selection-hint">
-            Puedes seleccionar varios síntomas. Las condiciones no
-            seleccionadas se consideran no confirmadas en esta primera versión.
+            Puedes seleccionar síntomas manualmente o iniciar una entrevista en la que Prolog preguntará solo lo necesario.
           </p>
+
+          {interviewActive && interviewQuestion && (
+            <div className="interview-panel">
+              <div className="interview-kicker">ENTREVISTA DE DIAGNÓSTICO</div>
+              <strong>{interviewQuestion.descripcion}</strong>
+              <div className="interview-actions">
+                <button onClick={() => respondToInterview('si')} disabled={interviewLoading}>Sí</button>
+                <button onClick={() => respondToInterview('no')} disabled={interviewLoading}>No</button>
+                <button onClick={() => respondToInterview('no_se')} disabled={interviewLoading}>No lo sé</button>
+              </div>
+              <button className="why-button" onClick={requestWhyExplanation} disabled={whyLoading || interviewLoading}>
+                {whyLoading ? <LoaderCircle size={14} className="spin" /> : <HelpCircle size={14} />}
+                ¿Por qué me preguntas esto?
+              </button>
+              {whyExplanation && <p className="why-explanation">{whyExplanation}</p>}
+            </div>
+          )}
         </article>
 
         <article className="content-card results-panel">
@@ -453,6 +559,11 @@ export default function Diagnosis({
                       <strong>Recomendación</strong>
                       <p>{result.recomendacion}</p>
                     </div>
+
+                    <details className="how-explanation">
+                      <summary>¿Cómo se llegó a este diagnóstico?</summary>
+                      <p>{result.explicacion_como}</p>
+                    </details>
 
                     <div className="proof-heading">ÁRBOL DE PRUEBA</div>
                     <ProofTree node={result.prueba} />

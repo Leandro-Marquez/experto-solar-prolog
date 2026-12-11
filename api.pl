@@ -7,6 +7,9 @@
 :- http_handler(root(api/componentes), api_componentes, [method(get)]).
 :- http_handler(root(api/reglas), api_reglas, [method(get)]).
 :- http_handler(root(api/diagnostico), api_diagnostico, [method(post)]).
+:- http_handler(root(api/entrevista/iniciar), api_entrevista_iniciar, [method(post)]).
+:- http_handler(root(api/entrevista/responder), api_entrevista_responder, [method(post)]).
+:- http_handler(root(api/entrevista/por_que), api_entrevista_por_que, [method(get)]).
 
 api_health(_Request) :-
     reply_json_dict(_{
@@ -118,13 +121,100 @@ api_diagnostico(Request) :-
             maplist(resultado_a_json, Resultados, ResultadosJson),
             componentes_afectados(Resultados, Componentes),
             maplist(atom_string, Componentes, ComponentesJson),
+            maplist(atom_string, Sintomas, SintomasJson),
             reply_json_dict(_{
                 resultados: ResultadosJson,
-                componentes_afectados: ComponentesJson
+                componentes_afectados: ComponentesJson,
+                sintomas_confirmados: SintomasJson
             })
         ),
         Error,
         responder_error(Error)
+    ).
+
+
+api_entrevista_iniciar(_Request) :-
+    catch(
+        (   reiniciar_sesion,
+            assertz(entrevista_api_activa),
+            avanzar_entrevista(Respuesta),
+            reply_json_dict(Respuesta)
+        ),
+        Error,
+        responder_error(Error)
+    ).
+
+api_entrevista_responder(Request) :-
+    catch(
+        (
+            http_read_json_dict(Request, Datos),
+            (   pregunta_api_actual(Sintoma, _)
+            ->  true
+            ;   throw(error(existence_error(pregunta, actual), _))
+            ),
+            (   get_dict(respuesta, Datos, RespuestaJson)
+            ->  true
+            ;   throw(error(existence_error(key, respuesta), _))
+            ),
+            json_a_atomo(RespuestaJson, Respuesta),
+            (   memberchk(Respuesta, [si, no, no_se])
+            ->  true
+            ;   throw(error(domain_error(respuesta, Respuesta), _))
+            ),
+            registrar_respuesta(Sintoma, Respuesta),
+            retractall(pregunta_api_actual(_, _)),
+            avanzar_entrevista(RespuestaSiguiente),
+            reply_json_dict(RespuestaSiguiente)
+        ),
+        Error,
+        responder_error(Error)
+    ).
+
+api_entrevista_por_que(_Request) :-
+    catch(
+        (
+            (   pregunta_api_actual(Sintoma, Contexto)
+            ->  with_output_to(string(Explicacion),
+                               explicar_por_que(Sintoma, Contexto)),
+                reply_json_dict(_{explicacion: Explicacion})
+            ;   throw(error(existence_error(pregunta, actual), _))
+            )
+        ),
+        Error,
+        responder_error(Error)
+    ).
+
+avanzar_entrevista(Respuesta) :-
+    catch(
+        (   findall(resultado(Diagnostico, Gravedad, Recomendacion, Prueba),
+                    (   diagnostico(Diagnostico, Gravedad, Recomendacion),
+                        once(demostrar_preguntando(Diagnostico, Prueba))
+                    ),
+                    Encontrados),
+            ordenar_por_gravedad(Encontrados, Resultados),
+            retractall(entrevista_api_activa),
+            retractall(pregunta_api_actual(_, _)),
+            maplist(resultado_a_json, Resultados, ResultadosJson),
+            componentes_afectados(Resultados, Componentes),
+            maplist(atom_string, Componentes, ComponentesJson),
+            hechos_actuales(Hechos),
+            maplist(atom_string, Hechos, HechosJson),
+            Respuesta = _{
+                estado: "completado",
+                resultados: ResultadosJson,
+                componentes_afectados: ComponentesJson,
+                sintomas_confirmados: HechosJson
+            }
+        ),
+        error(pregunta_pendiente(Sintoma, Contexto), _),
+        (   assertz(pregunta_api_actual(Sintoma, Contexto)),
+            sintoma(Sintoma, Descripcion),
+            atom_string(Sintoma, SintomaTexto),
+            Respuesta = _{
+                estado: "pregunta",
+                pregunta: _{id: SintomaTexto, descripcion: Descripcion}
+            }
+        )
     ).
 
 json_a_atomo(Valor, Atomo) :-
@@ -141,12 +231,15 @@ resultado_a_json(
         id: IdTexto,
         gravedad: GravedadTexto,
         recomendacion: Recomendacion,
-        prueba: PruebaJson
+        prueba: PruebaJson,
+        explicacion_como: ExplicacionComo
     }
 ) :-
     atom_string(Id, IdTexto),
     atom_string(Gravedad, GravedadTexto),
-    prueba_a_json(Prueba, PruebaJson).
+    prueba_a_json(Prueba, PruebaJson),
+    with_output_to(string(ExplicacionComo),
+                   explicar_como(resultado(Id, Gravedad, Recomendacion, Prueba))).
 
 prueba_a_json(hecho(Sintoma), _{
     tipo: "hecho",

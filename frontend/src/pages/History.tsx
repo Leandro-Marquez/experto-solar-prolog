@@ -201,7 +201,7 @@ export default function History({
 
               <div className="history-symptoms">
                 <span className="history-section-label">
-                  SÍNTOMAS ENVIADOS
+                  SÍNTOMAS CONFIRMADOS
                 </span>
 
                 <div className="history-chip-list">
@@ -213,7 +213,7 @@ export default function History({
                     ))
                   ) : (
                     <span className="history-no-symptoms">
-                      No se seleccionaron síntomas
+                      No se confirmaron síntomas
                     </span>
                   )}
                 </div>
@@ -271,8 +271,8 @@ export default function History({
                           aria-expanded={isExpanded}
                         >
                           {isExpanded
-                            ? 'Ocultar árbol de prueba'
-                            : 'Ver árbol de prueba'}
+                            ? 'Ocultar explicación y árbol de prueba'
+                            : 'Ver cómo se obtuvo el resultado'}
 
                           <ChevronDown
                             size={14}
@@ -282,6 +282,9 @@ export default function History({
 
                         {isExpanded && (
                           <div className="history-proof-tree">
+                            {result.explicacion_como && (
+                              <p className="history-how-explanation">{result.explicacion_como}</p>
+                            )}
                             <ProofTree node={result.prueba} />
                           </div>
                         )}

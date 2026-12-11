@@ -39,6 +39,20 @@ export interface ProofNode {
 export interface DiagnosisResponse {
   resultados: DiagnosisResult[]
   componentes_afectados: string[]
+  sintomas_confirmados: string[]
+}
+
+export interface InterviewQuestion {
+  id: string
+  descripcion: string
+}
+
+export interface InterviewResponse {
+  estado: 'pregunta' | 'completado'
+  pregunta?: InterviewQuestion
+  resultados?: DiagnosisResult[]
+  componentes_afectados?: string[]
+  sintomas_confirmados?: string[]
 }
 
 export interface DiagnosisResult {
@@ -46,6 +60,7 @@ export interface DiagnosisResult {
   gravedad: 'critico' | 'advertencia' | 'informativo' | string
   recomendacion: string
   prueba: ProofNode
+  explicacion_como: string
 }
 
 export interface DiagnosisHistoryEntry {
