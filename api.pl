@@ -5,6 +5,7 @@
 :- http_handler(root(api/health), api_health, [method(get)]).
 :- http_handler(root(api/sintomas), api_sintomas, [method(get)]).
 :- http_handler(root(api/componentes), api_componentes, [method(get)]).
+:- http_handler(root(api/reglas), api_reglas, [method(get)]).
 :- http_handler(root(api/diagnostico), api_diagnostico, [method(post)]).
 
 api_health(_Request) :-
@@ -33,6 +34,42 @@ api_componentes(_Request) :-
             ),
             Componentes),
     reply_json_dict(_{componentes: Componentes}).
+
+api_reglas(_Request) :-
+    findall(ReglaJson,
+            (   regla(Id, Conclusion, Condiciones),
+                regla_a_json(Id, Conclusion, Condiciones, ReglaJson)
+            ),
+            Reglas),
+    reply_json_dict(_{reglas: Reglas}).
+
+regla_a_json(Id, Conclusion, Condiciones, _{
+    id: IdTexto,
+    conclusion: ConclusionTexto,
+    condiciones: CondicionesJson
+}) :-
+    atom_string(Id, IdTexto),
+    atom_string(Conclusion, ConclusionTexto),
+    maplist(condicion_a_json, Condiciones, CondicionesJson).
+
+condicion_a_json(Condicion, _{
+    id: CondicionTexto,
+    descripcion: Descripcion,
+    tipo: Tipo
+}) :-
+    atom_string(Condicion, CondicionTexto),
+    (   sintoma(Condicion, Descripcion)
+    ->  Tipo = "sintoma"
+    ;   diagnostico(Condicion, _, _)
+    ->  Tipo = "diagnostico"
+    ;   humanizar_identificador(Condicion, Descripcion),
+        Tipo = "inferencia"
+    ).
+
+humanizar_identificador(Identificador, Descripcion) :-
+    atomic_list_concat(Palabras, '_', Identificador),
+    atomic_list_concat(Palabras, ' ', Texto),
+    atom_string(Texto, Descripcion).
 
 componente_a_json(Id, Nombre, _{
     id: IdTexto,
