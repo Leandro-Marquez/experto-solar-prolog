@@ -3,8 +3,7 @@
 
 % explicar_como(+Resultado): imprime como se llego a una causa, recorriendo su arbol de
 % prueba. Cada nivel de reglas se desplaza dos espacios a la derecha.
-explicar_como(resultado(Diagnostico, _, _, Prueba)) :-
-    format("Como se llego a ~w:~n", [Diagnostico]),
+explicar_como(resultado(_, _, _, Prueba)) :-
     explicar_prueba(Prueba, 1).
 
 % explicar_prueba(+Prueba, +Nivel): un sintoma se muestra con su descripcion.

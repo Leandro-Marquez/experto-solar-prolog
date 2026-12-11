@@ -227,6 +227,8 @@ export default function Diagnosis({
   }
 
   const submit = async () => {
+    if (interviewActive) return
+
     setLoadingDiagnosis(true)
     setError('')
     setInterviewActive(false)
@@ -398,7 +400,8 @@ export default function Diagnosis({
                 apiStatus !== 'connected' ||
                 loadingDiagnosis ||
                 interviewLoading ||
-                loadingSymptoms
+                loadingSymptoms ||
+                interviewActive
               }
             >
               {loadingDiagnosis ? (
@@ -406,13 +409,13 @@ export default function Diagnosis({
               ) : (
                 <SearchCheck size={16} />
               )}
-              Ejecutar diagnóstico
+              {interviewActive ? 'Diagnóstico al finalizar entrevista' : 'Ejecutar diagnóstico'}
               <ChevronRight size={15} />
             </button>
           </div>
 
           <p className="selection-hint">
-            Puedes seleccionar síntomas manualmente o iniciar una entrevista en la que Prolog preguntará solo lo necesario.
+            Puedes seleccionar síntomas manualmente o iniciar una entrevista. Al responder la última pregunta, Prolog ejecutará y mostrará el diagnóstico automáticamente.
           </p>
 
           {interviewActive && interviewQuestion && (
